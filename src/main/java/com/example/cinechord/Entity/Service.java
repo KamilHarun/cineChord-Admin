@@ -1,0 +1,44 @@
+package com.example.cinechord.Entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.List;
+
+@EqualsAndHashCode(callSuper = true)
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(name = "services")
+public class Service extends BaseEntity {
+
+    @Column(nullable = false)
+    private String title; // Məs: "COMMERCIAL SHOOTING"
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    private String iconClass; // FontAwesome klassı: "fas fa-shopping-cart"
+
+    private String videoUrl;  // Arxa planda oynayan video
+
+    // --- SİYAHILAR (Postgres-də ayrı cədvəl kimi saxlayır) ---
+
+    // Bullet List (<li>TV ads</li>)
+    @ElementCollection
+    @CollectionTable(name = "service_bullet_points", joinColumns = @JoinColumn(name = "service_id"))
+    @Column(name = "point")
+    private List<String> bulletPoints;
+
+    // Numbered List (1. Pre-production...)
+    @ElementCollection
+    @CollectionTable(name = "service_steps", joinColumns = @JoinColumn(name = "service_id"))
+    @Column(name = "step")
+    private List<String> processSteps;
+
+    private Integer sortOrder; // Səhifədə neçənci gəlsin
+
+    private boolean IsActive = true;
+}

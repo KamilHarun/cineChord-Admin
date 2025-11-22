@@ -1,0 +1,23 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cinechord_db_container
+    restart: always
+    ports:
+      - '5435:5432'
+
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=cinechord_db # Bazanın adı
+    volumes:
+      - cinechord_data:/var/lib/postgresql/data
+    networks:
+      - cinechord_network
+
+networks:
+  cinechord_network:
+
+volumes:
+  cinechord_data:

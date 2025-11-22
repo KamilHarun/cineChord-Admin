@@ -1,0 +1,30 @@
+package com.example.cinechord.Dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class ServiceRequestDto {
+
+    @NotBlank(message = "Xidmət adı boş ola bilməz")
+    private String title;
+
+    private String description;
+
+    @NotBlank(message = "İkon klassı (FontAwesome) yazılmalıdır")
+    private String iconClass;
+
+    private String videoUrl;
+
+    private List<String> bulletPoints;
+    private List<String> processSteps;
+
+    private Integer sortOrder;
+}

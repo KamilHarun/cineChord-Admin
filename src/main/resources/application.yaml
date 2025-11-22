@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: CineChordBackend
+
+  # --- DATABASE CONNECTION ---
+  datasource:
+    url: jdbc:postgresql://localhost:5435/cinechord_db
+    username: postgres
+    password: password
+    driver-class-name: org.postgresql.Driver
+
+  # --- JPA / HIBERNATE ---
+  jpa:
+    database: POSTGRESQL
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # 'create' bazani hər dəfə silir. 'update' etdik ki, məlumatlar qalsın.
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # --- FILE UPLOAD LIMITS ---
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+  # --- STATIC RESOURCE HANDLING ---
+  web:
+    resources:
+      static-locations: file:./uploads/, classpath:/static/
+
+# --- CUSTOM SECURITY CONFIGURATION (YENİ ƏLAVƏ) ---
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkiLCJuYW1lIjoiQ2luZSBDaG9yZCIsImFkbWluIjp0cnVlLCJpYXQiOjE1MTYyMzkwMjJ9.F8iYBjTVoxzTnKOCT-R6KFyWawW5wWL-Q4zJLz9aT2c}
+      expiration: 86400000
+
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

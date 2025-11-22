@@ -1,0 +1,123 @@
+package com.example.cinechord.Service.Impl;
+
+import com.example.cinechord.Config.WorkMapper;
+import com.example.cinechord.Dto.WorkRequestDto;
+import com.example.cinechord.Dto.WorkResponseDto;
+import com.example.cinechord.Entity.Work;
+import com.example.cinechord.Exception.WorkNotFoundException;
+import com.example.cinechord.Repository.WorkRepository;
+import com.example.cinechord.Service.FileStorageService;
+import com.example.cinechord.Service.WorkService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.example.cinechord.Exception.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class WorkServiceImpl implements WorkService {
+
+    private final WorkRepository workRepository;
+    private final WorkMapper workMapper;
+    private final FileStorageService fileStorageService;
+
+    @Override
+    public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
+        // Works Grid səhifəsi üçün (Aktiv və Qalereyada görünən)
+        return workRepository.findByIsActiveTrueAndShowInGalleryTrue(pageable)
+                .map(workMapper::toDto);
+    }
+
+    @Override
+    public Page<WorkResponseDto> getArchiveWorks(Pageable pageable) {
+        // Arxiv səhifəsi üçün (Sadəcə aktiv olanlar)
+        return workRepository.findAllByIsActiveTrue(pageable)
+                .map(workMapper::toDto);
+    }
+
+    @Override
+    public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
+        return workRepository.findByIsActiveTrueAndIsFeaturedTrue(pageable);
+    }
+
+    @Override
+    public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
+        // Admin panel üçün (Aktiv/Passiv hamısı)
+        return workRepository.findAll(pageable)
+                .map(workMapper::toDto);
+    }
+
+    @Override
+    public WorkResponseDto findById(Long id) {
+        Work work = workRepository.findById(id)
+                .orElseThrow(() -> new WorkNotFoundException("İş tapılmadı ID: " + id));
+        return workMapper.toDto(work);
+    }
+
+    // --- YAZMA METODLARI (WRITE) ---
+
+    @Override
+    @Transactional
+    public WorkResponseDto createWork(WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
+        // 1. DTO -> Entity
+        Work work = workMapper.toEntity(request);
+
+        // Default dəyərləri təyin edirik (əgər mapper etməyibsə)
+        work.setIsActive(true);
+
+        // 2. Faylları yüklə
+        handleFiles(work, imageFile, previewVideoFile);
+
+        // 3. Yadda saxla və DTO qaytar
+        Work savedWork = workRepository.save(work);
+        return workMapper.toDto(savedWork);
+    }
+
+    @Override
+    @Transactional
+    public WorkResponseDto updateWork(Long id, WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
+        Work work = workRepository.findById(id)
+                .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
+
+        // 1. Sahələri yenilə
+        workMapper.updateEntityFromRequest(request, work);
+
+        // 2. Yeni fayl gəlibsə, yüklə və köhnəsini əvəz et
+        handleFiles(work, imageFile, previewVideoFile);
+
+        Work updatedWork = workRepository.save(work);
+        return workMapper.toDto(updatedWork);
+    }
+
+    @Override
+    @Transactional
+    public WorkResponseDto deleteWork(Long id) {
+        Work work = workRepository.findById(id)
+                .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
+
+        work.setIsActive(false);
+        Work savedWork = workRepository.save(work);
+
+        return workMapper.toDto(savedWork);
+    }
+
+    private void handleFiles(Work work, MultipartFile image, MultipartFile video) {
+        if (image != null && !image.isEmpty()) {
+            String path = fileStorageService.save(image);
+            work.setThumbnailUrl(path);
+        }
+        if (video != null && !video.isEmpty()) {
+            String path = fileStorageService.save(video);
+            work.setPreviewVideoUrl(path); // və ya setVideoUrl, hansını istifadə edirsənsə
+        }
+    }
+}
