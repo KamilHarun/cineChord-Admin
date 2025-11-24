@@ -25,7 +25,7 @@ public class WorkRequestDto {
 
     private String description;
 
-    @NotBlank(message = "Video URL mütləqdir") // Arxiv üçün də lazımdır
+//    @NotBlank(message = "Video URL mütləqdir") // Arxiv üçün də lazımdır
     private String videoUrl;
 
     private boolean isFeatured;

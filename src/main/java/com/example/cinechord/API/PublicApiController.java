@@ -20,7 +20,7 @@ import static org.springframework.http.HttpStatus.OK;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/aip")
+@RequestMapping("/api")
 @CrossOrigin(origins = "*")
 public class PublicApiController {
 
@@ -62,8 +62,23 @@ public class PublicApiController {
                             //CONTACT
     @PostMapping("/createMessage")
     public ResponseEntity<String> sendMessage (@RequestBody @Valid ContactRequestDto contactRequestDto){
-        contactService.sendMessage(contactRequestDto);
-        return ResponseEntity.ok("Mesajınız göndərildi!");
+        try {
+            // 1. Gələn məlumatı yoxlayaq
+            System.out.println("=======================================");
+            System.out.println("📩 YENİ SORĞU GƏLDİ: " + contactRequestDto);
+            System.out.println("=======================================");
+
+            // 2. Service-i çağıraq
+            contactService.sendMessage(contactRequestDto);
+
+            return ResponseEntity.ok("Mesajınız göndərildi!");
+
+        } catch (Exception e) {
+            // 3. XƏTA ÇIXSA BURADA TUTACAQ VƏ ÇAP EDƏCƏK
+            System.err.println("❌❌❌ KRİTİK XƏTA BAŞ VERDİ ❌❌❌");
+            e.printStackTrace(); // <--- ƏN VACİB HİSSƏ BUDUR
+            return ResponseEntity.status(500).body("Server Xətası: " + e.getMessage());
+        }
     }
 
 

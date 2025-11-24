@@ -17,9 +17,10 @@ import org.springframework.web.multipart.MultipartFile;
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
 
-@RequestMapping("/admin")
+@RequestMapping("/admin/works")
 @RestController
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class AdminWorkController {
     private final WorkService workService;
 
@@ -35,7 +36,7 @@ public class AdminWorkController {
 
     }
 
-    @PostMapping
+    @PostMapping("/createWork")
     public ResponseEntity<WorkResponseDto> createWork(
             @ModelAttribute @Valid WorkRequestDto request,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,

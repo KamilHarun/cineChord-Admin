@@ -5,5 +5,6 @@ public enum WorkType {
     COMMERCIAL,
     MUSIC_VIDEO,
     DOCUMENTARY,
-    SOCIAL
+    SOCIAL,
+    CLIP
 }

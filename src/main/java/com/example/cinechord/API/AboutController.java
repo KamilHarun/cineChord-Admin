@@ -12,6 +12,7 @@ import static org.springframework.http.HttpStatus.OK;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/about")
+@CrossOrigin(origins = "*")
 public class AboutController {
 
     private final AboutService aboutService;
@@ -21,7 +22,7 @@ public class AboutController {
         return new ResponseEntity<>(aboutService.getAboutInfos() , OK);
     }
 
-    @PutMapping
+    @PutMapping("/updateAbout")
     public ResponseEntity<AboutResponseDto> updateAbout(@RequestBody AboutRequestDto request) {
         return ResponseEntity.ok(aboutService.updateAboutPage(request));
     }

@@ -14,6 +14,8 @@ import java.nio.file.Files;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/uploads")
+@CrossOrigin(origins = "*")
+
 public class FileController {
 
     private final FileStorageService fileStorageService;

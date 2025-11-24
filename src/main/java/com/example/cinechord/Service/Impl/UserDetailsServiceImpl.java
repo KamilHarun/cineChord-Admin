@@ -20,17 +20,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserRepository userRepo;
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info("Username is : {}" , username);
-        AppUser usersDb = userRepo.findByUsername(username).orElseThrow(()->
-                new RuntimeException("User not found"));
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(usersDb.getUsername())
-                .password(usersDb.getPassword())
-                .authorities(usersDb.getAuthorities().stream()
-                        .map(authority -> new SimpleGrantedAuthority(authority.getUserAuthority().name()))
-                        .collect(Collectors.toList()))
+        log.info("Username is : {}", username);
 
+        // DB-dən user tapılır
+        AppUser user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        // Spring Security üçün UserDetails obyektini qaytarır
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getUsername())
+                .password(user.getPassword())
+                .authorities(user.getAuthorities()) // AppUser.getAuthorities() artıq GrantedAuthority list qaytarır
+                .accountExpired(false)
+                .accountLocked(false)
+                .credentialsExpired(false)
+                .disabled(false)
                 .build();
     }
-
 }

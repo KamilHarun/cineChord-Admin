@@ -29,6 +29,9 @@ public class ContactRequestDto {
     @Size(min = 10, message = "Mesaj ən azı 10 simvol olmalıdır")
     private String message;
 
+    private String senderMail;
+    private String subject;
+
     private boolean newsletter;
 }
 

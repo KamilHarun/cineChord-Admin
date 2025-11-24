@@ -5,6 +5,7 @@ import com.example.cinechord.Service.JwtTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -31,7 +32,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
-    private final JwtAuthenticationFilter jwtAuthFilter; // Bizim custom filter
+    private final JwtAuthenticationFilter jwtAuthFilter;
 
     public SecurityConfig(UserDetailsService userDetailsService, JwtAuthenticationFilter jwtAuthFilter) {
         this.userDetailsService = userDetailsService;
@@ -40,35 +41,37 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
         http
-                // 1. CSRF, CORS ləğvi (REST API üçün standartdır)
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(withDefaults()) // Və ya tam konfiqurasiyanı ayrıca metodda verə bilərsiniz
 
-                // 2. Session Management (JWT üçün Stateless olmalıdır)
+                // --- 1. CORS-u BİRBAŞA BURADA AÇIRIQ (ƏN ETİBARLI YOL) ---
+                .cors(cors -> cors.configurationSource(request -> {
+                    CorsConfiguration config = new CorsConfiguration();
+                    config.setAllowedOrigins(List.of("*")); // HƏR YERƏ İCAZƏ VER (Localhost problemi olmasın)
+                    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                    config.setAllowedHeaders(List.of("*"));
+                    return config;
+                }))
+
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // 3. İcazə Siyasəti (Authorization)
                 .authorizeHttpRequests(auth -> auth
+                        // --- 2. OPTIONS SORĞULARINA MÜTLƏQ İCAZƏ VER ---
+                        // Brauzer əvvəl "OPTIONS" sorğusu atır, əgər bu bloklansa, əsas sorğu getmir.
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Admin və digər açıq yollar
                         .requestMatchers("/api/auth/**", "/api/**", "/uploads/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/admin/**").authenticated() // Admin yolları bağlı
+                        .requestMatchers("/admin/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
-                // 4. Authentication Provider'i təyin et
                 .authenticationProvider(authenticationProvider())
-
-                // 5. ƏN VACİB ADDIM: Custom JWT Filter'i zəncirə salmaq
-                // Köhnə http.apply(new SecurityAdapter...) əvəzinə bu istifadə olunur
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-
-                .httpBasic(withDefaults()); // HTTP Basic-i də əlavə edə bilərsiniz
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
-
-    // --- Bean Konfiqurasiyaları (Repository, PasswordEncoder və s. bağlıdır) ---
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -88,4 +91,3 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
-

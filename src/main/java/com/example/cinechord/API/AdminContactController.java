@@ -17,7 +17,7 @@ public class AdminContactController {
     private final ContactService contactService;
 
     // Bütün mesajları gətir
-    @GetMapping
+    @GetMapping("/allMessages")
     public ResponseEntity<List<ContactResponseDto>> getAllMessages() {
         return ResponseEntity.ok(contactService.getAllMessages());
     }
