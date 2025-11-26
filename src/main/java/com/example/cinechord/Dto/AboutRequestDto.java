@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @Builder
 @Data
@@ -24,6 +25,8 @@ public class AboutRequestDto {
 
     @Column(columnDefinition = "TEXT")
     private String ourApproachText;
+    private MultipartFile videoFile;
+
 
 
     private String email;

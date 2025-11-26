@@ -44,7 +44,7 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
 
-                // --- 1. CORS-u BİRBAŞA BURADA AÇIRIQ (ƏN ETİBARLI YOL) ---
+                // --- 1. CORS-
                 .cors(cors -> cors.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
                     config.setAllowedOrigins(List.of("*")); // HƏR YERƏ İCAZƏ VER (Localhost problemi olmasın)
@@ -56,7 +56,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
-                        // --- 2. OPTIONS SORĞULARINA MÜTLƏQ İCAZƏ VER ---
+                        // --- 2. OPTIONS S
                         // Brauzer əvvəl "OPTIONS" sorğusu atır, əgər bu bloklansa, əsas sorğu getmir.
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 

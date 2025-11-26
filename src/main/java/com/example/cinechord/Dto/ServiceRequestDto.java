@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 @Data
@@ -22,6 +23,7 @@ public class ServiceRequestDto {
     private String iconClass;
 
     private String videoUrl;
+    private MultipartFile videoFile;
 
     private List<String> bulletPoints;
     private List<String> processSteps;

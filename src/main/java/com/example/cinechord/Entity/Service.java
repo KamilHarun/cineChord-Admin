@@ -2,6 +2,7 @@ package com.example.cinechord.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 

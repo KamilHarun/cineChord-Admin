@@ -18,20 +18,21 @@ public class AdminServiceController {
 
     private final ServicesService servicesService;
 
-    @GetMapping
+    @GetMapping("/getAll")
     public ResponseEntity<List<ServiceResponseDto>> getAllServices() {
         return ResponseEntity.ok(servicesService.getAllServicesForAdmin());
     }
 
     @PostMapping
-    public ResponseEntity<ServiceResponseDto> createService(@RequestBody ServiceRequestDto request) {
-        // Əgər xidmətdə də fayl upload varsa, @RequestBody yerinə @ModelAttribute istifadə et
+    public ResponseEntity<ServiceResponseDto> createService(@ModelAttribute ServiceRequestDto request) {
         return new ResponseEntity<>(servicesService.createService(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ServiceResponseDto> updateService(@PathVariable Long id, @RequestBody ServiceRequestDto request) {
-        return ResponseEntity.ok(servicesService.updateService(id, request));
+    public ResponseEntity<ServiceResponseDto> updateService(
+            @PathVariable Long id,
+            @ModelAttribute ServiceRequestDto request,  boolean removeVideo) {
+        return ResponseEntity.ok(servicesService.updateService(id, request ,removeVideo));
     }
 
     @DeleteMapping("/{id}")

@@ -72,7 +72,8 @@ public class WorkServiceImpl implements WorkService {
         Work work = workMapper.toEntity(request);
 
         // Default dəyərləri təyin edirik (əgər mapper etməyibsə)
-        work.setIsActive(true);
+        work.setActive(true);
+        work.setShowInGallery(true);
 
         // 2. Faylları yüklə
         handleFiles(work, imageFile, previewVideoFile);
@@ -104,7 +105,7 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        work.setIsActive(false);
+        work.setActive(false);
         Work savedWork = workRepository.save(work);
 
         return workMapper.toDto(savedWork);

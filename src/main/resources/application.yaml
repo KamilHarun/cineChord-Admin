@@ -49,9 +49,9 @@ spring:
       max-request-size: 500MB
 
   # --- STATIC RESOURCE HANDLING ---
-  web:
-    resources:
-      static-locations: file:./uploads/, classpath:/static/
+#  web:
+#    resources:
+#      static-locations: file:./uploads/, classpath:/static/
 
 # --- CUSTOM SECURITY CONFIGURATION (YENİ ƏLAVƏ) ---
 application:

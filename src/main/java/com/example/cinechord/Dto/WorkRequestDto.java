@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @Builder
@@ -27,7 +28,12 @@ public class WorkRequestDto {
 
 //    @NotBlank(message = "Video URL mütləqdir") // Arxiv üçün də lazımdır
     private String videoUrl;
+    private MultipartFile videoFile;
 
     private boolean isFeatured;
 
+    private String slug; // URL üçün: "abb-tam-genc" (SEO)
+    private String location;
+    private String agency;
+    private String productionYear;
 }
