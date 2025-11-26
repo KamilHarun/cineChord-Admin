@@ -6,12 +6,13 @@ import com.example.cinechord.Service.AboutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import static org.springframework.http.HttpStatus.OK;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/about")
+@RequestMapping("/api/about")
 @CrossOrigin(origins = "*")
 public class AboutController {
 
@@ -23,7 +24,9 @@ public class AboutController {
     }
 
     @PutMapping("/updateAbout")
-    public ResponseEntity<AboutResponseDto> updateAbout(@RequestBody AboutRequestDto request) {
-        return ResponseEntity.ok(aboutService.updateAboutPage(request));
+    public ResponseEntity<AboutResponseDto> updateAbout(
+            @ModelAttribute AboutRequestDto request,
+            @RequestParam(value = "videoFile", required = false) MultipartFile videoFile    ) {
+        return ResponseEntity.ok(aboutService.updateAboutPage(request, videoFile));
     }
 }

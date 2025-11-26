@@ -15,7 +15,8 @@ public class About extends BaseEntity {
     // --- BAŞLIQ VƏ VİDEO ---
     private String mainTitle; // "OUR STORY"
     private String subTitle;  // "We are a story-first creative studio..."
-    private String videoUrl;  // Showreel videosu
+    private String videoUrl;
+    // Showreel videosu
 
     // --- BÖLMƏLƏR ---
     @Column(columnDefinition = "TEXT")

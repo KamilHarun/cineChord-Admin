@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @AllArgsConstructor
@@ -25,6 +26,8 @@ public class AboutResponseDto {
 
     @Column(columnDefinition = "TEXT")
     private String ourApproachText;
+    private MultipartFile videoFile;
+
 
     // --- ƏLAQƏ MƏLUMATLARI (Footer və About səhifəsi üçün) ---
     private String email;

@@ -31,7 +31,7 @@ public class FileSystemStorageService implements FileStorageService {
         try {
             String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
             Files.copy(file.getInputStream(), this.root.resolve(fileName));
-            return "/uploads/" + fileName;
+            return fileName;
         } catch (Exception e) {
             throw new RuntimeException("Fayl yazıla bilmədi: " + e.getMessage());
         }

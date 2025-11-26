@@ -3,6 +3,7 @@ package com.example.cinechord.Entity;
 import com.example.cinechord.Enum.WorkType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 
@@ -31,7 +32,7 @@ public class Work extends BaseEntity {
     private String description; // İş haqqında qısa məlumat
 
     // --- MEDIA (Linklər) ---
-    private String videoUrl;        // Əsas video (Vimeo/Youtube/Server)
+    private String videoUrl;
     private String previewVideoUrl; // Works səhifəsində hover edəndə oynayan qısa video
     private String thumbnailUrl;     // Videonun şəkli (Poster)
 
@@ -44,10 +45,10 @@ public class Work extends BaseEntity {
     private Integer sortOrder; // 1, 2, 3... (Sıralama)
 
     @Builder.Default
-    private boolean IsFeatured = false;
+    private boolean isFeatured = false;
 
     @Builder.Default
-    private boolean IsActive = true;
+    private boolean isActive = true;
 
     private boolean showInGallery = true;
 }

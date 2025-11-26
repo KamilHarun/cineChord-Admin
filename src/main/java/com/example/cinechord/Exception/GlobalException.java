@@ -3,15 +3,20 @@ package com.example.cinechord.Exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jdk.jshell.spi.ExecutionControl;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.catalina.connector.ClientAbortException;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,18 +78,23 @@ public class GlobalException {
         return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
-    // 4. Ümumi Xətalar üçün Fallback
-    // Bu metod digər heç bir handler-in tutmadığı xətaları tutur (Məs: NullPointer)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex, HttpServletRequest request) {
+
+        log.error("Global Exception caught: {}", ex.getMessage(), ex);
+
         ErrorResponse response = ErrorResponse.builder()
                 .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value()) // 500 Error
-                .message("Daxili Server Xətası: " + ex.getMessage()) // Production-da ex.getMessage() gizlədilə bilər
+                // Production-da ex.getMessage() gizlədilə bilər
+                .message("Daxili Server Xətası: Xətanın növü: " + ex.getClass().getSimpleName())
                 .path(request.getRequestURI())
                 .timestamp(LocalDateTime.now())
                 .build();
 
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        return new ResponseEntity<>(response, headers, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(BadRequestException.class)
@@ -98,6 +108,18 @@ public class GlobalException {
                 .timestamp(LocalDateTime.now())
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler({ClientAbortException.class, IOException.class})
+    @ResponseStatus(HttpStatus.NO_CONTENT) // 204 No Content cavabı göndərilir
+    public void handleClientAbortException(Exception ex) {
+        if (ex instanceof ClientAbortException) {
+            // Log.debug və ya Log.warn ilə daha aşağı səviyyədə qeyd et
+            System.err.println("WARN: Client aborted connection (ClientAbortException)");
+        } else if (ex.getMessage() != null && ex.getMessage().contains("An established connection was aborted")) {
+            System.err.println("WARN: Client aborted connection (IOException)");
+        }
+
     }
 }
 

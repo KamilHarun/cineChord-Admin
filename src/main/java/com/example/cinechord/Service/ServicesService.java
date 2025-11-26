@@ -17,7 +17,7 @@ public interface ServicesService {
 
     ServiceResponseDto createService(ServiceRequestDto request);
 
-    ServiceResponseDto updateService(Long id, ServiceRequestDto request);
+    ServiceResponseDto updateService(Long id, ServiceRequestDto request ,  boolean removeVideo);
 
     void deleteService(Long id);
 
