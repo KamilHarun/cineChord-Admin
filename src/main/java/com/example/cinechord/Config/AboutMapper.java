@@ -13,10 +13,5 @@ public interface AboutMapper {
 
     AboutResponseDto toAboutResponseDto(About about);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "videoUrl", ignore = true)  //videoUrl mapper tərəfindən dəyişdirilməsin!
     void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
 }
-
