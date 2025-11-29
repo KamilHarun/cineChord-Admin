@@ -1,18 +1,16 @@
 server:
   # 1. PORT SƏHVİ DÜZƏLDİLDİ: 
-  # Railway-dən gələn dinamik PORT dəyişənini oxuyur, lokalda 8080 istifadə edir.
   port: ${PORT:8080}
 
 spring:
   application:
     name: CineChordBackend
 
-  # 2. MAIL CONFIGURATION (Şifrə ENV Dəyişənindən götürülür)
+  # 2. MAIL CONFIGURATION
   mail:
     host: smtp.gmail.com
     port: 587
     username: harunov21@gmail.com
-    # TƏHLÜKƏSİZLİK: Şifrəni Railway-də 'MAIL_PASSWORD' olaraq əlavə edin.
     password: ${MAIL_PASSWORD:vlai tndc eadq wzvu}
     properties:
       mail:
@@ -29,11 +27,10 @@ spring:
     restart:
       exclude: com/example/cinechord/Entity/**
 
-  # 3. DATABASE CONNECTION (LOKALHOST DÜZƏLDİLDİ)
+  # 3. DATABASE CONNECTION (DÜZƏLİŞ: SPRING_DATASOURCE_URL ilə əvəz edildi)
   datasource:
-    # Railway-də avtomatik yaranan dəyişənləri istifadə edir. 
-    # Lokalda isə :localhost:5435 fallback ünvanına qoşulur.
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5435/cinechord_db}
+    # VACCİB DÜZƏLİŞ: Railway-də set etdiyiniz ən güclü dəyişənin adını istifadə edir
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/cinechord_db}
     username: ${PGUSER:postgres}
     password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
@@ -54,7 +51,7 @@ spring:
       max-file-size: 500MB
       max-request-size: 500MB
 
-  # --- STATIC RESOURCE HANDLING (Faylların server edilməsi üçün) ---
+  # --- STATIC RESOURCE HANDLING ---
   web:
     resources:
       static-locations: file:./uploads/, classpath:/static/
@@ -63,7 +60,6 @@ spring:
 application:
   security:
     jwt:
-      # ${JWT_SECRET} dəyişəni Railway-də qeyd edilməlidir
       secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}
       expiration: 90000000
 
