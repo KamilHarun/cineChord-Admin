@@ -1,17 +1,17 @@
 server:
-  # 1. PORT FIX: Railway-dən gələn dinamik PORT dəyişənini oxuyur.
+  # Railway-dən gələn dinamik PORT
   port: ${PORT:8080}
 
 spring:
   application:
     name: CineChordBackend
 
-  # 2. MAIL CONFIGURATION (Dəyişənlər set edilib)
+  # MAIL CONFIGURATION
   mail:
     host: smtp.gmail.com
     port: 587
     username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD:vlai tndc eadq wzvu} # TƏHLÜKƏSİZLİK: Şifrə ENV-də olmalıdır!
+    password: ${MAIL_PASSWORD}  # Railway-də set edilib
     properties:
       mail:
         smtp:
@@ -26,43 +26,40 @@ spring:
     restart:
       exclude: com/example/cinechord/Entity/**
 
-  # 3. DATABASE CONNECTION (YEKUN VƏ TƏMİZ HƏLL)
+  # DATABASE CONNECTION - Railway üçün
   datasource:
-    # QƏTİ DÜZƏLİŞ: Username/Password-u YAML-da verməyi dayandırırıq.
-    # Spring Boot-a deyirik ki, bütün qoşulma məlumatını (URL, user, pass)
-    # YALNIZ RAILWAY-in DATABASE_URL dəyişənindən götürsün.
-    url: ${DATABASE_URL}
+    # Railway avtomatik jdbc: prefix əlavə edir
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5435/}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-
     show-sql: true
     properties:
       hibernate:
         format_sql: true
 
-  # --- FILE UPLOAD LIMITS ---
+  # FILE UPLOAD LIMITS
   servlet:
     multipart:
       max-file-size: 500MB
       max-request-size: 500MB
 
-  # --- STATIC RESOURCE HANDLING ---
+  # STATIC RESOURCE HANDLING
   web:
     resources:
       static-locations: file:./uploads/, classpath:/static/
 
-# --- CUSTOM SECURITY CONFIGURATION ---
+# SECURITY CONFIGURATION
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}
-      expiration: 90000000
+      secret-key: ${JWT_SECRET}  # Railway-də set edilib
+      expiration: 90000000  # ~1000 gün
 
-# --- SWAGGER/OPENAPI CONFIGURATION ---
+# SWAGGER/OPENAPI
 springdoc:
   api-docs:
     path: /v3/api-docs
