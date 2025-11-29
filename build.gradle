@@ -4,9 +4,9 @@ plugins {
     id 'java'
 }
 
-group = 'az.lightcrew'
+group = 'az.cinechord'
 version = '1.0.0'
-description = 'Admin Panel for Light Crew Azerbaijan'
+description = 'Admin Panel for Cine Chord'
 java.sourceCompatibility = JavaVersion.VERSION_17
 
 ext {
