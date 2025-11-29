@@ -26,7 +26,7 @@ spring:
 
   # DATABASE - Ayrı-ayrı parametrlərlə
   datasource:
-    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:}
     username: ${PGUSER:postgres}
     password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
