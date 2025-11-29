@@ -22,14 +22,11 @@ spring:
           ssl:
             trust: smtp.gmail.com
 
-  # Devtools ayarları
   devtools:
     restart:
       exclude: com/example/cinechord/Entity/**
 
-  # 3. DATABASE CONNECTION (DÜZƏLİŞ: SPRING_DATASOURCE_URL ilə əvəz edildi)
   datasource:
-    # VACCİB DÜZƏLİŞ: Railway-də set etdiyiniz ən güclü dəyişənin adını istifadə edir
     url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}?user=${PGUSER}&password=${PGPASSWORD}
     username: ${PGUSER}
     password: ${PGPASSWORD}
