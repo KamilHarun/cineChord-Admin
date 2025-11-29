@@ -24,15 +24,18 @@ spring:
     restart:
       exclude: com/example/cinechord/Entity/**
 
+  # DATABASE - Ayrı-ayrı parametrlərlə
   datasource:
-    # Railway DATABASE_URL-ə jdbc: prefix əlavə edir
-    url: jdbc:${DATABASE_URL}
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
+    username: ${PGUSER:postgres}
+    password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    # Bu sətri SİL - deprecated warning verirdi
+    # database-platform: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
     properties:
       hibernate:
@@ -58,3 +61,7 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+
+
+
