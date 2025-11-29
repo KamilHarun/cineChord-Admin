@@ -1,7 +1,5 @@
 package com.example.cinechord.Config;
 
-import com.example.cinechord.Repository.UserRepository;
-import com.example.cinechord.Service.JwtTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,55 +13,75 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-import static org.springframework.security.config.Customizer.withDefaults;
-
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
     private final JwtAuthenticationFilter jwtAuthFilter;
 
-    public SecurityConfig(UserDetailsService userDetailsService, JwtAuthenticationFilter jwtAuthFilter) {
-        this.userDetailsService = userDetailsService;
-        this.jwtAuthFilter = jwtAuthFilter;
-    }
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable)
 
-                // --- 1. CORS-
+        http
+                // CSRF OFF (Stateless API üçün lazımdır)
+                .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("*")); // HƏR YERƏ İCAZƏ VER (Localhost problemi olmasın)
-                    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+                    config.setAllowedOrigins(List.of(
+                            "http://localhost:5500",           // Local Frontend
+                            "http://127.0.0.1:5500",           // Local Frontend (alternativ)
+                            "https://cinechord.netlify.app",   // Netlify
+                            "https://cinechord.az",            // Əsas Domen
+                            "https://www.cinechord.az"         // WWW Domen
+                    ));
+
+                    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                     config.setAllowedHeaders(List.of("*"));
+                    config.setAllowCredentials(true);
+
                     return config;
                 }))
 
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
-                        // --- 2. OPTIONS S
-                        // Brauzer əvvəl "OPTIONS" sorğusu atır, əgər bu bloklansa, əsas sorğu getmir.
+                        // -----------------
+                        // 2. İCAZƏLƏR (VACİB DÜZƏLİŞ)
+                        // -----------------
+
+                        // Preflight sorğularına həmişə icazə ver (CORS üçün)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Admin və digər açıq yollar
-                        .requestMatchers("/api/auth/**", "/api/**", "/uploads/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/admin/**").permitAll()
+                        // Şəkillər və Videolar hamıya açıq olsun
+                        .requestMatchers("/uploads/**").permitAll()
 
+                        // Login və Qeydiyyat hamıya açıq olsun
+                        .requestMatchers("/api/auth/**").permitAll()
+
+                        // *** DİQQƏT: Ana səhifə üçün lazım olan datalar (Token tələb etməməlidir) ***
+                        .requestMatchers(HttpMethod.GET, "/admin/works/getAllWorks").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/admin/services/getAll").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll() // Mesaj göndərmək
+
+                        // Swagger (Production-da bağlaya bilərsən, hələlik qalsın)
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
+                        // Digər bütün /admin sorğuları yalnız ADMIN roluna aiddir
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+
+                        // Qalan hər şey üçün giriş tələb olunur
                         .anyRequest().authenticated()
                 )
 
@@ -75,10 +93,10 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder());
+        return provider;
     }
 
     @Bean
