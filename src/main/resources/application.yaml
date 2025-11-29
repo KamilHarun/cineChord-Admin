@@ -1,17 +1,17 @@
 server:
-  # 1. PORT SƏHVİ DÜZƏLDİLDİ:
+  # 1. PORT FIX: Railway-dən gələn dinamik PORT dəyişənini oxuyur.
   port: ${PORT:8080}
 
 spring:
   application:
     name: CineChordBackend
 
-  # 2. MAIL CONFIGURATION
+  # 2. MAIL CONFIGURATION (Dəyişənlər set edilib)
   mail:
     host: smtp.gmail.com
     port: 587
     username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD:vlai tndc eadq wzvu}
+    password: ${MAIL_PASSWORD:vlai tndc eadq wzvu} # TƏHLÜKƏSİZLİK: Şifrə ENV-də olmalıdır!
     properties:
       mail:
         smtp:
@@ -26,10 +26,12 @@ spring:
     restart:
       exclude: com/example/cinechord/Entity/**
 
+  # 3. DATABASE CONNECTION (YEKUN VƏ TƏMİZ HƏLL)
   datasource:
-    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}?user=${PGUSER}&password=${PGPASSWORD}
-    username: ${PGUSER}
-    password: ${PGPASSWORD}
+    # QƏTİ DÜZƏLİŞ: Username/Password-u YAML-da verməyi dayandırırıq.
+    # Spring Boot-a deyirik ki, bütün qoşulma məlumatını (URL, user, pass)
+    # YALNIZ RAILWAY-in DATABASE_URL dəyişənindən götürsün.
+    url: ${DATABASE_URL}
     driver-class-name: org.postgresql.Driver
 
   jpa:
