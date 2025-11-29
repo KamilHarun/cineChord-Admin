@@ -1,17 +1,15 @@
 server:
-  # 1. PORT SƏHVİ DÜZƏLDİLDİ: 
   port: ${PORT:8080}
 
 spring:
   application:
     name: CineChordBackend
 
-  # 2. MAIL CONFIGURATION
   mail:
     host: smtp.gmail.com
     port: 587
     username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD:vlai tndc eadq wzvu}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -22,45 +20,34 @@ spring:
           ssl:
             trust: smtp.gmail.com
 
-  devtools:
-    restart:
-      exclude: com/example/cinechord/Entity/**
-
   datasource:
-    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}?user=${PGUSER}&password=${PGPASSWORD}
-    username: ${PGUSER}
-    password: ${PGPASSWORD}
+    url: ${DATABASE_URL}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-
     show-sql: true
     properties:
       hibernate:
         format_sql: true
 
-  # --- FILE UPLOAD LIMITS ---
   servlet:
     multipart:
       max-file-size: 500MB
       max-request-size: 500MB
 
-  # --- STATIC RESOURCE HANDLING ---
   web:
     resources:
       static-locations: file:./uploads/, classpath:/static/
 
-# --- CUSTOM SECURITY CONFIGURATION ---
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}
+      secret-key: ${JWT_SECRET}
       expiration: 90000000
 
-# --- SWAGGER/OPENAPI CONFIGURATION ---
 springdoc:
   api-docs:
     path: /v3/api-docs
