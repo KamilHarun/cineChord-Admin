@@ -1,17 +1,15 @@
 server:
-  # Railway-dən gələn dinamik PORT
   port: ${PORT:8080}
 
 spring:
   application:
     name: CineChordBackend
 
-  # MAIL CONFIGURATION
   mail:
     host: smtp.gmail.com
     port: 587
     username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD}  # Railway-də set edilib
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -26,10 +24,9 @@ spring:
     restart:
       exclude: com/example/cinechord/Entity/**
 
-  # DATABASE CONNECTION - Railway üçün
   datasource:
-    # Railway avtomatik jdbc: prefix əlavə edir
-    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5435/}
+    # Railway DATABASE_URL-ə jdbc: prefix əlavə edir
+    url: jdbc:${DATABASE_URL}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -41,25 +38,21 @@ spring:
       hibernate:
         format_sql: true
 
-  # FILE UPLOAD LIMITS
   servlet:
     multipart:
       max-file-size: 500MB
       max-request-size: 500MB
 
-  # STATIC RESOURCE HANDLING
   web:
     resources:
       static-locations: file:./uploads/, classpath:/static/
 
-# SECURITY CONFIGURATION
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET}  # Railway-də set edilib
-      expiration: 90000000  # ~1000 gün
+      secret-key: ${JWT_SECRET}
+      expiration: 90000000
 
-# SWAGGER/OPENAPI
 springdoc:
   api-docs:
     path: /v3/api-docs
