@@ -45,12 +45,20 @@ public class SecurityConfig {
 
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/admin/works/getAllWorks").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/admin/services/getAll").permitAll()
+
+                        // --- DÜZƏLİŞ EDİLƏN HİSSƏ (BAŞLANĞICA /api ƏLAVƏ EDİLDİ) ---
+                        .requestMatchers(HttpMethod.GET, "/api/admin/works/getAllWorks").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/admin/services/getAll").permitAll()
+                        // -----------------------------------------------------------
+
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+
+                        // Digər bütün admin işləri üçün giriş tələb olunur
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // Bunu da əlavə etmək məsləhətdir
+
                         .anyRequest().authenticated()
                 )
 
@@ -65,7 +73,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-                "https://cinechord.az"
+                "https://cinechord.az" ,
+                "https://cinechord-admin-production.up.railway.app"
         ));
 
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
