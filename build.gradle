@@ -43,6 +43,11 @@ dependencies {
     annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
+    //Liquibase
+    implementation 'org.liquibase:liquibase-core'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     // File Upload
     implementation "commons-io:commons-io:${commonsIoVersion}"
 

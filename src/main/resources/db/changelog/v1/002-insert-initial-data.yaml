@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 169520251130-2
+      author: cineChord_Admin
+      changes:
+
+        # =======================================================
+        #                        Default Admin User
+        # =======================================================
+        - insert:
+            tableName: users
+            columns:
+              - column: {name: username, value: "admin"}
+              - column: {name: password, value: "[$2a$10$FSjm486qdeoNR/EXIYOsw.R6QcsNmDB2TEkYa3JkZXccYSsdtTxMS]"}
+              - column: {name: role, value: "ROLE_ADMIN"}
+              - column: {name: email, value: "admin@cinechord.az"}
+              - column: {name: created_at, valueComputed: "NOW()"}
+              - column: {name: updated_at, valueComputed: "NOW()"}
+
+        # Admin üçün əsas səlahiyyətləri daxil edirik
+        - insert:
+            tableName: app_user_authorities
+            columns:
+              - column: {name: app_user_id, valueComputed: "(SELECT id FROM users WHERE username='admin')"}
+              - column: {name: authorities, value: "ROLE_ADMIN"}
+        - insert:
+            tableName: app_user_authorities
+            columns:
+              - column: {name: app_user_id, valueComputed: "(SELECT id FROM users WHERE username='admin')"}
+              - column: {name: authorities, value: "ROLE_USER"}
+
+        # =======================================================
+        #                     Default About Page (Singleton)
+        # =======================================================
+        - insert:
+            tableName: about_page
+            columns:
+              - column: {name: main_title, value: "OUR STORY"}
+              - column: {name: sub_title, value: "We are a story-first creative studio."}
+              - column: {name: who_we_are_text, value: "Default mətn: Biz kimik hissəsi..."}
+              - column: {name: our_mission_text, value: "Default mətn: Missiyamız..."}
+              - column: {name: our_approach_text, value: "Default mətn: İş yanaşmamız..."}
+              - column: {name: email, value: "info@cinechord.az"}
+              - column: {name: phone, value: "+994 50 123 45 67"}
+              - column: {name: address, value: "Bakı, Azərbaycan"}
+              - column: {name: created_at, valueComputed: "NOW()"}
+              - column: {name: updated_at, valueComputed: "NOW()"}
