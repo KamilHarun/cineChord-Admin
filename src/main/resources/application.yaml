@@ -5,30 +5,14 @@ spring:
   application:
     name: CineChordBackend
 
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD:jgpapdsthkdivpuf}  # ← Default əlavə et
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
-          ssl:
-            trust: smtp.gmail.com
-
-  devtools:
-    restart:
-      exclude: com/example/cinechord/Entity/**
-
   datasource:
-    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
-    username: ${PGUSER:postgres}
-    password: ${PGPASSWORD:password}
+    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      data-source-properties:
+        sslmode: require
 
   jpa:
     hibernate:
@@ -37,6 +21,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
   servlet:
     multipart:
@@ -47,10 +32,23 @@ spring:
     resources:
       static-locations: file:./uploads/, classpath:/static/
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: harunov21@gmail.com
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}  # ← Default əlavə et
+      secret-key: ${JWT_SECRET}
       expiration: 90000000
 
 springdoc:
