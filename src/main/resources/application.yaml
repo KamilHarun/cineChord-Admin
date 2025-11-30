@@ -1,33 +1,10 @@
 server:
   port: ${PORT:8080}
 
-# =======================================================
-#               DEFAULT (LOKAL İNKİŞAF) PROFİLİ
-# =======================================================
 spring:
   application:
     name: CineChordBackend
 
-  datasource:
-    url: jdbc:postgresql://localhost:5435/postgres
-    username: postgres
-    password: local_password_here
-    driver-class-name: org.postgresql.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: none
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-
-  liquibase:
-    enabled: true
-    change-log: classpath:db/changelog/db.changelog-master.yaml
-    drop-first: false #
-
-  # MAİL ŞİFRƏSİ YALNIZ MÜHİT DƏYİŞƏNİNDƏN GƏLMƏLİDİR
   mail:
     host: smtp.gmail.com
     port: 587
@@ -40,25 +17,53 @@ spring:
           starttls:
             enable: true
             required: true
+          ssl:
+            trust: smtp.gmail.com
 
----
-spring:
-  config:
-    activate:
-      on-profile: prod
+  devtools:
+    restart:
+      exclude: com/example/cinechord/Entity/**
 
-  # RAILWAY-dən gələn dəyişənlərdən istifadə
+  # DATABASE - Ayrı-ayrı parametrlərlə
   datasource:
-    url: ${DATABASE_URL} # Railway'in avtomatik birləşdirdiyi URL-i istifadə edirik
-    username: ${PGUSER}
-    password: ${PGPASSWORD}
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
+    username: ${PGUSER:postgres}
+    password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: none # Liquibase ilə birlikdə bu 'none' olmalıdır
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
   liquibase:
-    drop-first: false # Production-da hər şeyi silməyə qadağa!
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    drop-first: false #
 
-# Digər prod dəyişənləri burada təkrarlana bilər (məsələn, JWT expiration)
+
+
+
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+
+  web:
+    resources:
+      static-locations: file:./uploads/, classpath:/static/
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}
+      expiration: 90000000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
