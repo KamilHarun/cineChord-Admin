@@ -26,7 +26,7 @@ spring:
 
   # DATABASE - Ayrı-ayrı parametrlərlə
   datasource:
-    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:postgres}
     username: ${PGUSER:postgres}
     password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
@@ -45,8 +45,6 @@ spring:
     drop-first: false #
 
 
-
-
   servlet:
     multipart:
       max-file-size: 500MB
@@ -59,7 +57,7 @@ spring:
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET:hA6gN1Xv5qXgKx9v2z8yS0D2vQe7mB4tJ6hFc4e9A8z3Yw5xU2tV9sD0xYc1tG}
+      secret-key: ${JWT_SECRET}
       expiration: 90000000
 
 springdoc:
