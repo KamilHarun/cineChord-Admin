@@ -11,7 +11,7 @@ databaseChangeLog:
             tableName: users
             columns:
               - column: {name: username, value: "admin"}
-              - column: {name: password, value: "[$2a$10$FSjm486qdeoNR/EXIYOsw.R6QcsNmDB2TEkYa3JkZXccYSsdtTxMS]"}
+              - column: {name: password, value: "$2a$10$FSjm486qdeoNR/EXIYOsw.R6QcsNmDB2TEkYa3JkZXccYSsdtTxMS"}
               - column: {name: role, value: "ROLE_ADMIN"}
               - column: {name: email, value: "admin@cinechord.az"}
               - column: {name: created_at, valueComputed: "NOW()"}
