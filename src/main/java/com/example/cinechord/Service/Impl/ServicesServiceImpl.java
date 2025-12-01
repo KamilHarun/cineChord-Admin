@@ -30,7 +30,7 @@ public class ServicesServiceImpl implements ServicesService {
     @Override
     public Page<ServiceResponseDto> getAllService(Pageable pageable) {
         Page<Service> allByIsActiveTrueOrderBySortOrderAsc =
-                serviceRepository.findAllByIsActiveTrueOrderBySortOrderAsc(pageable);
+                serviceRepository.findAll(pageable);
         return allByIsActiveTrueOrderBySortOrderAsc.map(serviceMapper::toDto);
     }
      
