@@ -81,17 +81,23 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // ✅ Bütün domain-ləri əlavə edin
         configuration.setAllowedOrigins(List.of(
-                "https://cinechord.netlify.app",     // FRONTEND (Əsas!)
-                "https://cinechord.az",              // Əsas domain
+                "https://cinechord.az",                    // ← ƏN ÖNƏMLİSİ
+                "https://www.cinechord.az",                // www versiyası
+                "https://cinechord.netlify.app",           // Netlify
                 "https://cinechord-admin-production.up.railway.app", // Backend özü
                 "http://localhost:3000",
-                "http://localhost:5500"
+                "http://localhost:5500",
+                "http://localhost:8080",
+                "http://127.0.0.1:5500"
         ));
 
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true);
+        configuration.setExposedHeaders(List.of("Content-Length", "Content-Range", "Content-Type", "Authorization"));
+        configuration.setAllowCredentials(true); // ← VACIB (JWT token üçün)
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
