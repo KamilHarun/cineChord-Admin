@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @EqualsAndHashCode(callSuper = true)
@@ -28,16 +29,24 @@ public class Service extends BaseEntity {
     // --- SİYAHILAR (Postgres-də ayrı cədvəl kimi saxlayır) ---
 
     // Bullet List (<li>TV ads</li>)
-    @ElementCollection
-    @CollectionTable(name = "service_bullet_points", joinColumns = @JoinColumn(name = "service_id"))
+    // ✅ @ElementCollection düzgün konfiqurasiyası
+    @ElementCollection(fetch = FetchType.EAGER) // ← EAGER əlavə edin
+    @CollectionTable(
+            name = "service_bullet_points",
+            joinColumns = @JoinColumn(name = "service_id")
+    )
     @Column(name = "point")
-    private List<String> bulletPoints;
+    @Builder.Default
+    private List<String> bulletPoints = new ArrayList<>();
 
-    // Numbered List (1. Pre-production...)
-    @ElementCollection
-    @CollectionTable(name = "service_steps", joinColumns = @JoinColumn(name = "service_id"))
+    @ElementCollection(fetch = FetchType.EAGER) // ← EAGER əlavə edin
+    @CollectionTable(
+            name = "service_steps",
+            joinColumns = @JoinColumn(name = "service_id")
+    )
     @Column(name = "step")
-    private List<String> processSteps;
+    @Builder.Default
+    private List<String> processSteps = new ArrayList<>();
 
 //    private Integer sortOrder; // Səhifədə neçənci gəlsin
 //

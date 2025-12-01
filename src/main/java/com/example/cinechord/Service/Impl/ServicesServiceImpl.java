@@ -8,6 +8,7 @@ import com.example.cinechord.Exception.ServiceNotFoundException;
 import com.example.cinechord.Repository.ServiceRepository;
 import com.example.cinechord.Service.FileStorageService;
 import com.example.cinechord.Service.ServicesService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -97,8 +98,15 @@ public class ServicesServiceImpl implements ServicesService {
     }
 
     @Override
+    @Transactional
     public void deleteService(Long id) {
-        serviceRepository.deleteById(id);
+        Service service = serviceRepository.findById(id)
+                .orElseThrow(() -> new ServiceNotFoundException("Service not found"));
 
+        if (service.getVideoUrl() != null) {
+            fileStorageService.delete(service.getVideoUrl());
+        }
+
+        serviceRepository.delete(service);
     }
 }
