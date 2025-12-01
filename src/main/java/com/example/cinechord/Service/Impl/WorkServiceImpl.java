@@ -65,6 +65,7 @@ public class WorkServiceImpl implements WorkService {
                 page.getTotalElements()
         );
     }
+
     @Override
     public WorkResponseDto findById(Long id) {
         Work work = workRepository.findById(id)
