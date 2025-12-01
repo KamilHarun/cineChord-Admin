@@ -41,5 +41,5 @@ public class Service extends BaseEntity {
 
     private Integer sortOrder; // Səhifədə neçənci gəlsin
 
-    private boolean IsActive = true;
+    private boolean isActive = true;
 }

@@ -104,7 +104,7 @@ public class ContactServiceImpl implements ContactService {
     public void markAsRead(Long id) {
         Contact contact = contactRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Contact not found"));
-        contact.setIsRead(true);
+        contact.setRead(true);
         contactRepository.save(contact);
     }
 

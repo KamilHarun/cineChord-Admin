@@ -10,5 +10,4 @@ import org.springframework.stereotype.Repository;
 public interface ServiceRepository extends JpaRepository<Service, Long> {
     Page<Service> findAllByIsActiveTrueOrderBySortOrderAsc(Pageable pageable);
 
-
 }

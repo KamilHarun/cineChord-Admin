@@ -26,7 +26,7 @@ public class Contact extends BaseEntity {
     private boolean newsletterSubscribed; // Checkbox
 
     // --- ADMIN ÜÇÜN ---
-    private boolean IsRead = false; // Oxundu/Oxunmadı statusu
+    private boolean isRead = false; // Oxundu/Oxunmadı statusu
 
     @Column(columnDefinition = "TEXT")
     private String adminNotes; // Sizin öz qeydiniz (məs: "Müştəri ilə danışıldı")
