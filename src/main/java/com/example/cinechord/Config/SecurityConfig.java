@@ -41,24 +41,36 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
+                        // 1. PUBLIC AND PROXY-STRIPPED ENDPOINTS (Hər kəs üçün açıq)
+
+                        // CORS pre-flight sorğuları üçün
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                        // Fayllar (FileController: /uploads)
                         .requestMatchers("/uploads/**").permitAll()
+
+                        // Auth (AuthController: /api/auth)
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // --- DÜZƏLİŞ EDİLƏN HİSSƏ (BAŞLANĞICA /api ƏLAVƏ EDİLDİ) ---
-                        .requestMatchers(HttpMethod.GET, "/api/admin/works/getAllWorks").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/admin/services/getAll").permitAll()
-                        // -----------------------------------------------------------
+                        // Public API-lər (PublicApiController: /api)
+                        // Qeyd: Bu yollarda /api prefiksi qalır, çünki PublicApiController-də @RequestMapping("/api") var.
+                        .requestMatchers(HttpMethod.GET, "/api/works").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/archive").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/feature").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/service").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/about").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll() // Contact Formu
 
+                        // About Məlumatı (AboutController: /api/about)
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
-                        // Digər bütün admin işləri üçün giriş tələb olunur
+                        // Bütün /admin yolları üçün giriş (token) tələb olunur.
+                        // Proxy /api hissəsini sildiyi üçün, serverə /admin/contacts/allMessages kimi çatır.
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // Bunu da əlavə etmək məsləhətdir
 
+
+                        // 3. DIGƏR
+                        // Qalan hər şey üçün giriş tələb olunur
                         .anyRequest().authenticated()
                 )
 
