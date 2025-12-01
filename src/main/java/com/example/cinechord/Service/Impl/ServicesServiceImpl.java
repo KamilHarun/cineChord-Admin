@@ -34,13 +34,19 @@ public class ServicesServiceImpl implements ServicesService {
                 serviceRepository.findAll(pageable);
         return allByIsActiveTrueOrderBySortOrderAsc.map(serviceMapper::toDto);
     }
-     
 
-    @Override
+
     public List<ServiceResponseDto> getAllServicesForAdmin() {
-        List<Service> all = serviceRepository.findAll();
-        return all.stream().map(serviceMapper::toDto).collect(Collectors.toList());
 
+        List<Service> services = serviceRepository.findAll();
+
+        if (services == null) {
+            services = List.of();
+        }
+
+        return services.stream()
+                .map(serviceMapper::toDto)
+                .toList();
     }
 
     @Override

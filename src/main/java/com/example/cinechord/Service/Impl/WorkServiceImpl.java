@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -48,14 +49,22 @@ public class WorkServiceImpl implements WorkService {
     public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
         return workRepository.findByIsActiveTrueAndIsFeaturedTrue(pageable);
     }
-
     @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-        // Admin panel üçün (Aktiv/Passiv hamısı)
-        return workRepository.findAll(pageable)
-                .map(workMapper::toDto);
-    }
 
+        Page<Work> page = workRepository.findAll(pageable);
+
+        // PageImpl istifadə edərək content-in heç vaxt null olmamasını təmin edirik
+        List<WorkResponseDto> safeContent = page.getContent() != null
+                ? page.getContent().stream().map(workMapper::toDto).toList()
+                : List.of();
+
+        return new PageImpl<>(
+                safeContent,
+                pageable,
+                page.getTotalElements()
+        );
+    }
     @Override
     public WorkResponseDto findById(Long id) {
         Work work = workRepository.findById(id)

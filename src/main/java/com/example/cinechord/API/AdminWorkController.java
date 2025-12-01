@@ -20,7 +20,7 @@ import static org.springframework.http.HttpStatus.OK;
 @RequestMapping("/admin/works")
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*", allowedHeaders = "*", methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE})
 public class AdminWorkController {
     private final WorkService workService;
 
@@ -30,7 +30,7 @@ public class AdminWorkController {
         return new ResponseEntity<>(workService.getAllAdminWorks(pageable) ,OK);
     }
 
-    @GetMapping("/findById{id}")
+    @GetMapping("/findById/{id}")
     public ResponseEntity<WorkResponseDto> findById(@PathVariable Long id){
         return new ResponseEntity<>(workService.findById(id) , OK);
 
@@ -56,7 +56,7 @@ public class AdminWorkController {
         return ResponseEntity.ok(workService.updateWork(id, request, imageFile, previewVideoFile));
     }
 
-    @DeleteMapping("/deleteWork{id}")
+    @DeleteMapping("/deleteWork/{id}")
     public ResponseEntity<WorkResponseDto> deleteWork(@PathVariable Long id){
         return new ResponseEntity<>(workService.deleteWork(id),OK);
     }
