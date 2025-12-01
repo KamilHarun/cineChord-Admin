@@ -54,7 +54,7 @@ public class SecurityConfig {
 
                         // Public API-lər (PublicApiController: /api)
                         // Qeyd: Bu yollarda /api prefiksi qalır, çünki PublicApiController-də @RequestMapping("/api") var.
-                        .requestMatchers(HttpMethod.GET, "/api/works").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/works/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/archive").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/feature").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/service").permitAll()
@@ -82,8 +82,11 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-                "https://cinechord.az" ,
-                "https://cinechord-admin-production.up.railway.app"
+                "https://cinechord.netlify.app",     // FRONTEND (Əsas!)
+                "https://cinechord.az",              // Əsas domain
+                "https://cinechord-admin-production.up.railway.app", // Backend özü
+                "http://localhost:3000",
+                "http://localhost:5500"
         ));
 
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
