@@ -23,8 +23,8 @@ public class ServiceResponseDto {
     private List<String> bulletPoints;
     private List<String> processSteps;
 
-    private Integer sortOrder;
+//    private Integer sortOrder;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private boolean isActive;
+//    private boolean isActive;
 }

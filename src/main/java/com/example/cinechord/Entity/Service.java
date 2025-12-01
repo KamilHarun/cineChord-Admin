@@ -39,7 +39,7 @@ public class Service extends BaseEntity {
     @Column(name = "step")
     private List<String> processSteps;
 
-    private Integer sortOrder; // Səhifədə neçənci gəlsin
-
-    private boolean isActive = true;
+//    private Integer sortOrder; // Səhifədə neçənci gəlsin
+//
+//    private boolean isActive = true;
 }

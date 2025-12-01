@@ -28,6 +28,6 @@ public class ServiceRequestDto {
     private List<String> bulletPoints;
     private List<String> processSteps;
 
-    private Integer sortOrder;
-    private boolean isActive;
+//    private Integer sortOrder;
+//    private boolean isActive;
 }
