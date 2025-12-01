@@ -13,15 +13,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.example.cinechord.Exception.ErrorMessage.SERVICE_NOT_FOUND_EXCEPTION;
 
-@org.springframework.stereotype.Service
 @RequiredArgsConstructor
 @Slf4j
+@org.springframework.stereotype.Service
 public class ServicesServiceImpl implements ServicesService {
 
     private final ServiceRepository serviceRepository;

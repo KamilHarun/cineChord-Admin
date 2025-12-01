@@ -26,4 +26,5 @@ public class ServiceResponseDto {
     private Integer sortOrder;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private boolean isActive;
 }

@@ -29,4 +29,5 @@ public class ServiceRequestDto {
     private List<String> processSteps;
 
     private Integer sortOrder;
+    private boolean isActive;
 }
