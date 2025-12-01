@@ -83,7 +83,7 @@ public class SecurityConfig {
 
         // ✅ Bütün domain-ləri əlavə edin
         configuration.setAllowedOrigins(List.of(
-                "https://cinechord.az",                    // ← ƏN ÖNƏMLİSİ
+                "https://cinechord.az",
                 "https://www.cinechord.az",                // www versiyası
                 "https://cinechord.netlify.app",           // Netlify
                 "https://cinechord-admin-production.up.railway.app", // Backend özü
