@@ -33,7 +33,7 @@ spring:
 
   jpa:
     hibernate:
-      # Çox vacib: Liquibase istifadə edildiyi üçün bu NONE olmalıdır.
+      #Liquibase istifadə edildiyi üçün bu NONE olmalıdır.
       ddl-auto: none
     show-sql: true
     properties:
@@ -55,23 +55,19 @@ spring:
       static-locations: file:./uploads/, classpath:/static/
 
 application:
-  # -------------------------------------------------------------------
   # GİZLİ MƏLUMATLAR
-  # -------------------------------------------------------------------
   security:
     jwt:
       # Varsağı dəyər yoxdur, local run zamanı IDE-də təyin edilməlidir.
       secret-key: ${JWT_SECRET}
       expiration: 90000000
 
-  # -------------------------------------------------------------------
   # DATA INITIALIZER AYARLARI (YALNIZ DATAINITIALIZER ÜÇÜN)
-  # -------------------------------------------------------------------
-#  initializer:
-#    admin:
-#      username: ${DEFAULT_ADMIN_USERNAME:admin}
-#      password: ${DEFAULT_ADMIN_PASSWORD}
-#      email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
+  initializer:
+    admin:
+      username: ${DEFAULT_ADMIN_USERNAME:admin}
+      password: ${DEFAULT_ADMIN_PASSWORD:admin123}
+      email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
 
 springdoc:
   api-docs:

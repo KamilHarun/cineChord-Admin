@@ -3,6 +3,7 @@ package com.example.cinechord.Config;
 import com.example.cinechord.Entity.AppUser;
 import com.example.cinechord.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -14,23 +15,28 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${application.initializer.admin.password}")
+    private String adminPassword;
+
+    @Value("${application.initializer.admin.username}")
+    private String adminUsername;
+
+    @Value("${application.initializer.admin.email}")
+    private String adminEmail;
 
     @Override
     public void run(String... args) throws Exception {
-
-        // Bu kod yalnız bazada heç bir user yoxdursa işləyəcək
         if (userRepository.count() == 0) {
             AppUser admin = new AppUser();
-            admin.setUsername("admin");
-            admin.setEmail("admin@cinechord.com");
+            admin.setUsername(adminUsername);
+            admin.setEmail(adminEmail);
             admin.setRole("ROLE_ADMIN");
 
-            // Şifrəni BCrypt ilə HASH edib bazaya yazırıq
-            admin.setPassword(passwordEncoder.encode("admin123"));
+            // ƏN VACİB HİSSƏ: Şifrəni BCrypt ilə kodlayırıq
+            admin.setPassword(passwordEncoder.encode(adminPassword));
 
             userRepository.save(admin);
-            System.out.println("--- DEFAULT ADMIN YARADILDI: admin / admin123 ---");
+            System.out.println("--- ADMIN YARADILDI: " + adminUsername + " ---");
         }
-
     }
 }
