@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
 
                         // Bütün /admin yolları üçün giriş (token) tələb olunur.
-                        .requestMatchers("/admin/**").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         // Qalan hər şey üçün giriş tələb olunur
                         .anyRequest().authenticated()
