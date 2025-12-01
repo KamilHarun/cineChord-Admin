@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
 
                         // Bütün /admin yolları üçün giriş (token) tələb olunur.
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**").permitAll()
 
                         // Qalan hər şey üçün giriş tələb olunur
                         .anyRequest().authenticated()
@@ -96,7 +96,7 @@ public class SecurityConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Content-Length", "Content-Range", "Content-Type", "Authorization"));
-        configuration.setAllowCredentials(true); // ← VACIB (JWT token üçün)
+        configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
