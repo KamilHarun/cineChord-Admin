@@ -49,7 +49,7 @@ public class PublicApiController {
         return new ResponseEntity<>(workService.getFeatureWorks(pageable) ,OK);
     }
                           //SERVICE
-    @GetMapping("service")
+    @GetMapping("/service")
     public ResponseEntity<Page<ServiceResponseDto>> getALLService(
            @PageableDefault(size = 9 , sort = "sortOrder") Pageable pageable) {
         return new ResponseEntity<>(servicesService.getAllService(pageable) ,OK);
