@@ -19,8 +19,13 @@ public class MailService {
 
     @Value("${spring.mail.username}")
     private String fromEmail;
+    @Value("${spring.mail.password}")
+    private String mailPassword;
 
     public void sendSimpleMail(String to, String subject, String content) {
+
+        log.info("DEBUG: Attempting to connect with password length: {}", mailPassword.length());
+        log.info("DEBUG: Password starts with: {}", mailPassword.substring(0, 3));
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(fromEmail);
