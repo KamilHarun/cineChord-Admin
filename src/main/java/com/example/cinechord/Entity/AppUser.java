@@ -31,12 +31,6 @@ public class AppUser extends BaseEntity implements  UserDetails, Serializable {
 
     private String email; // Şifrə bərpası üçün
 
-//    @ManyToMany(fetch = FetchType.EAGER) // <--- CRITICAL FIX!
-//    @JoinTable(name = "user_authority",
-//            joinColumns = @JoinColumn(name = "user_id"),
-//            inverseJoinColumns = @JoinColumn(name = "authority_id"))
-//    private List<Authority> authorities;
-
     @ElementCollection(fetch = FetchType.EAGER)
     private List<String> authorities = new ArrayList<>();
 

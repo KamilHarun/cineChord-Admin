@@ -55,6 +55,7 @@ public class SecurityConfig {
                         // Public API-lər (PublicApiController: /api)
                         // Qeyd: Bu yollarda /api prefiksi qalır, çünki PublicApiController-də @RequestMapping("/api") var.
                         .requestMatchers(HttpMethod.GET, "/api/works/**").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/archive/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/feature/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/service/**").permitAll()
