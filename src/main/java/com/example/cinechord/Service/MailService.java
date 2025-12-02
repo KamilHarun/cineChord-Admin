@@ -18,7 +18,7 @@ public class MailService {
     private final JavaMailSender mailSender;
 
     @Value("${spring.mail.username}")
-    private String fromEmail;  // ← Burda düzgün inject olunur
+    private String fromEmail;
 
     public void sendSimpleMail(String to, String subject, String content) {
         try {

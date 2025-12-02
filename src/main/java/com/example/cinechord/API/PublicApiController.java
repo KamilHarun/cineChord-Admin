@@ -23,7 +23,6 @@ import static org.springframework.http.HttpStatus.OK;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
 public class PublicApiController {
 
     private final WorkService workService;

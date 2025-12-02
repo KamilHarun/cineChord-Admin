@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,57 +36,53 @@ public class ContactServiceImpl implements ContactService {
     @Transactional
     public String sendMessage(ContactRequestDto contactRequestDto) {
 
-        // 2. Subject və Content hazırla
-        String subject = buildSubject(contactRequestDto);
-        String content = buildContent(contactRequestDto);
-
-        // 3. Əvvəlcə email göndər (əgər uğursuz olarsa, bazaya yazılmasın)
-        try {
-            mailService.sendSimpleMail(recipientEmail, subject, content);
-            log.info("Contact email sent successfully from: {}", contactRequestDto.getEmail());
-        } catch (Exception e) {
-            log.error("Failed to send contact email from: {}", contactRequestDto.getEmail());
-            throw e; // Exception GlobalHandler-ə gedəcək, transaction rollback olacaq
-        }
-
-        // 4. Email uğurlu göndərildisə, indi bazaya yaz
+        // 1. Əvvəlcə database-ə yaz (tez)
         Contact contact = contactMapper.toEntity(contactRequestDto);
         contactRepository.save(contact);
         log.info("Contact saved to database from: {}", contactRequestDto.getEmail());
+
+        // 2. Email-i async göndər (background-da)
+        String subject = buildSubject(contactRequestDto);
+        String content = buildContent(contactRequestDto);
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                mailService.sendSimpleMail(recipientEmail, subject, content);
+                log.info("✅ Contact email sent successfully from: {}", contactRequestDto.getEmail());
+            } catch (Exception e) {
+                log.error("❌ Failed to send contact email from: {}", contactRequestDto.getEmail(), e);
+                // Email xətası DB-yə təsir etməsin
+            }
+        });
 
         return "Mesajınız uğurla göndərildi";
     }
 
     private String buildSubject(ContactRequestDto dto) {
-        return "Yeni Əlaqə Mesajı: " + (
-                dto.getSubject() != null && !dto.getSubject().isEmpty() ?
-                        dto.getSubject() : "Mövzu qeyd edilməyib"
+        String subject = dto.getSubject();
+        return "🎬 Yeni Əlaqə Mesajı: " + (
+                subject != null && !subject.isEmpty() ?
+                        subject : "Mövzu qeyd edilməyib"
         );
     }
 
     private String buildContent(ContactRequestDto dto) {
         return String.format(
-                """
-                ═══════════════════════════════════
-                📧 YENİ ƏLAQƏ MESAJI
-                ═══════════════════════════════════
-                
-                👤 Ad: %s
-                📨 Email: %s
-                
-                💬 Mesaj:
-                %s
-                
-                📰 Newsletter Abunəliyi: %s
-                
-                ═══════════════════════════════════
-                """,
+                "═══════════════════════════════\n" +
+                        "🎬 CINECHORD CONTACT FORM\n" +
+                        "═══════════════════════════════\n\n" +
+                        "👤 Ad: %s\n" +
+                        "📧 Email: %s\n\n" +
+                        "💬 Mesaj:\n%s\n\n" +
+                        "📰 Newsletter: %s\n" +
+                        "═══════════════════════════════",
                 dto.getName(),
                 dto.getEmail(),
                 dto.getMessage(),
                 dto.isNewsletter() ? "✓ Bəli" : "✗ Xeyr"
         );
     }
+
 
     @Override
     public List<ContactResponseDto> getAllMessages() {
