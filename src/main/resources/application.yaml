@@ -15,10 +15,10 @@ spring:
         smtp:
           auth: true
           starttls:
-            enable: true
-            # required: true  <-- BU SƏTRİ SİLİN VƏ YA FALSE EDİN
+            enable: false
           ssl:
             trust: smtp.gmail.com
+            enable: true
   devtools:
     restart:
       exclude: com/example/cinechord/Entity/**
