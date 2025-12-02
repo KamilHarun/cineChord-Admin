@@ -16,10 +16,9 @@ spring:
           auth: true
           starttls:
             enable: true
-            required: true
+            # required: true  <-- BU SƏTRİ SİLİN VƏ YA FALSE EDİN
           ssl:
             trust: smtp.gmail.com
-
   devtools:
     restart:
       exclude: com/example/cinechord/Entity/**
