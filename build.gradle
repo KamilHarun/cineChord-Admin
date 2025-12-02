@@ -54,9 +54,9 @@ dependencies {
     // Dev Tools
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    //Email
-    implementation 'org.springframework.boot:spring-boot-starter-mail'
-
+    //Mail
+    implementation 'com.sun.mail:jakarta.mail'
+    implementation 'jakarta.activation:jakarta.activation-api:2.1.2'
 
     //Swagger API
     implementation 'io.swagger.core.v3:swagger-annotations:2.2.30'
