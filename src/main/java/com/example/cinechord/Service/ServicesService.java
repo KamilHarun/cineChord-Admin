@@ -10,7 +10,7 @@ import java.util.List;
 
 @Service
 public interface ServicesService {
-    Page<ServiceResponseDto> getAllService(Pageable pageable);
+    List<ServiceResponseDto> getAllService();
 
     List<ServiceResponseDto> getAllServicesForAdmin();
 

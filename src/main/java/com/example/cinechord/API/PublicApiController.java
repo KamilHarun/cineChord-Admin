@@ -16,6 +16,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 import static org.springframework.http.HttpStatus.OK;
 
 @RequiredArgsConstructor
@@ -50,9 +52,8 @@ public class PublicApiController {
     }
                           //SERVICE
     @GetMapping("/service")
-    public ResponseEntity<Page<ServiceResponseDto>> getALLService(
-           @PageableDefault(size = 9 , sort = "sortOrder") Pageable pageable) {
-        return new ResponseEntity<>(servicesService.getAllService(pageable) ,OK);
+    public ResponseEntity<List<ServiceResponseDto>> getALLService(){
+        return new ResponseEntity<>(servicesService.getAllService() ,OK);
     }
                           //ABOUT
     @GetMapping("/about")

@@ -29,10 +29,10 @@ public class ServicesServiceImpl implements ServicesService {
     private final FileStorageService fileStorageService;
 
     @Override
-    public Page<ServiceResponseDto> getAllService(Pageable pageable) {
-        Page<Service> allByIsActiveTrueOrderBySortOrderAsc =
-                serviceRepository.findAll(pageable);
-        return allByIsActiveTrueOrderBySortOrderAsc.map(serviceMapper::toDto);
+    public List<ServiceResponseDto> getAllService( ) {
+        List<Service> all = serviceRepository.findAll();
+        return all.stream()
+                .map(serviceMapper::toDto).toList();
     }
 
 
