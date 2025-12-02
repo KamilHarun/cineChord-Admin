@@ -63,8 +63,9 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/photos/**",
                                 "/images/**",
-                                "/admin.css",  // <--- BU ÇOX VACİBDİR
-                                "/admin.js",   // <--- BU ÇOX VACİBDİR
+                                "/admin.css",
+                                "/admin.html",
+                                "/admin.js",
                                 "/favicon.ico"
                         ).permitAll()                        .requestMatchers(HttpMethod.GET, "/api/archive/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/feature/**").permitAll()
