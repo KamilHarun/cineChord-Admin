@@ -4,7 +4,6 @@ import com.example.cinechord.Dto.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Range;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -20,5 +19,4 @@ public interface WorkRepository extends JpaRepository<Work,Long> {
 
     Page <WorkResponseDto> findByIsActiveTrueAndIsFeaturedTrue(Pageable pageable);
 
-    Page<Work> findAllByActiveTrue(Pageable pageable);
 }
