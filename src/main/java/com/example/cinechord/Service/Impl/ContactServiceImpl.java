@@ -111,6 +111,9 @@ public class ContactServiceImpl implements ContactService {
 
     @Override
     public void deleteMessage(Long id) {
+        if (!contactRepository.existsById(id)) {
+            throw new BadRequestException("Contact not found");
+        }
         contactRepository.deleteById(id);
     }
 }

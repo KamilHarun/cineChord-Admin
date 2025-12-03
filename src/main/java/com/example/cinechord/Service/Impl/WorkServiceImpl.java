@@ -49,10 +49,10 @@ public class WorkServiceImpl implements WorkService {
     public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
         return workRepository.findByIsActiveTrueAndIsFeaturedTrue(pageable);
     }
+
     @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-
-        Page<Work> page = workRepository.findAll(pageable);
+        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
 
         // PageImpl istifadə edərək content-in heç vaxt null olmamasını təmin edirik
         List<WorkResponseDto> safeContent = page.getContent() != null
@@ -73,7 +73,7 @@ public class WorkServiceImpl implements WorkService {
         return workMapper.toDto(work);
     }
 
-    // --- YAZMA METODLARI (WRITE) ---
+
 
     @Override
     @Transactional
@@ -115,7 +115,7 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        work.setActive(false);
+        work.setActive(false); // Soft Delete - Qeyri-aktiv edir
         Work savedWork = workRepository.save(work);
 
         return workMapper.toDto(savedWork);

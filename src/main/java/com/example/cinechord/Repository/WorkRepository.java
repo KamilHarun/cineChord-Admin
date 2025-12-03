@@ -19,4 +19,6 @@ public interface WorkRepository extends JpaRepository<Work,Long> {
     Page<Work> findByIsActiveTrueAndIsFeaturedTrueOrderBySortOrderAsc(Pageable pageable);
 
     Page <WorkResponseDto> findByIsActiveTrueAndIsFeaturedTrue(Pageable pageable);
+
+    Page<Work> findAllByActiveTrue(Pageable pageable);
 }
