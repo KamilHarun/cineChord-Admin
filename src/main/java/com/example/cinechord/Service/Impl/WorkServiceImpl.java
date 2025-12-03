@@ -47,7 +47,8 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
-        return workRepository.findByIsActiveTrueAndIsFeaturedTrue(pageable);
+        return workRepository.findByIsActiveTrueAndIsFeaturedTrue(pageable)
+                .map(workMapper::toDto);
     }
 
     @Override

@@ -10,9 +10,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface WorkRepository extends JpaRepository<Work,Long> {
     Page<Work> findByIsActiveTrueAndShowInGalleryTrue(Pageable pageable);
-    Page<Work> findAllByIsActiveTrue(Pageable pageable); // Soft Delete üçün düzgün metod
 
-    Page<WorkResponseDto> findByIsActiveTrueAndIsFeaturedTrue(Pageable pageable);
+    Page<Work> findAllByIsActiveTrue(Pageable pageable);
+
+    Page<Work> findByIsActiveTrueAndIsFeaturedTrue(Pageable pageable);
 }
 
 
