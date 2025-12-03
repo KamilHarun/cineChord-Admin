@@ -3,10 +3,7 @@ package com.example.cinechord.Config;
 import com.example.cinechord.Dto.WorkRequestDto;
 import com.example.cinechord.Dto.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring" , unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface WorkMapper {
@@ -18,8 +15,12 @@ public interface WorkMapper {
     // 2. Entity -> Response DTO (Oxumaq üçün)
     WorkResponseDto toDto(Work work);
 
-    // 3. Update (Mövcud olanı yeniləmək) - WorkMapper.java:31 XƏTASI FIX OLDU
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "showInGallery", ignore = true)
+    @Mapping(target = "location", source = "request.location", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "agency", source = "request.agency", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "productionYear", source = "request.productionYear", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
+
