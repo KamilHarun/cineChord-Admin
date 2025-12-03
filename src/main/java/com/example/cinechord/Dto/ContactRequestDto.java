@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 @Builder
 public class ContactRequestDto {
 
+    private Long id;
 
     @NotBlank(message = "Ad boş ola bilməz")
     @Size(min = 2, max = 50, message = "Ad 2 ilə 50 simvol arasında olmalıdır")

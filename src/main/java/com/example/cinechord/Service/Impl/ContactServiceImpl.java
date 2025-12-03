@@ -89,16 +89,16 @@ public class ContactServiceImpl implements ContactService {
 
     @Override
     public List<ContactResponseDto> getAllMessages() {
-        return contactRepository.findAll().stream()
+        return contactRepository.findAllByOrderByCreatedAtDesc().stream()  // Sıralama əlavə edin
                 .map(contactMapper::toDto)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<ContactResponseDto> getUnreadMessages() {
-        return contactRepository.findAll().stream()
+        return contactRepository.findByIsReadFalseOrderByCreatedAtDesc().stream()  // Yalnız oxunmamışlar
                 .map(contactMapper::toDto)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
