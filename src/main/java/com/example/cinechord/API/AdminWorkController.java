@@ -58,7 +58,8 @@ public class AdminWorkController {
 
     @DeleteMapping("/deleteWork/{id}")
     public ResponseEntity<WorkResponseDto> deleteWork(@PathVariable Long id){
-        return new ResponseEntity<>(workService.deleteWork(id),OK);
+        workService.deleteWork(id);
+        return ResponseEntity.noContent().build();
     }
 
 

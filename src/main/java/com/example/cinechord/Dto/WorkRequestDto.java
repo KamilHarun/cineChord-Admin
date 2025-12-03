@@ -28,7 +28,6 @@ public class WorkRequestDto {
 
 //    @NotBlank(message = "Video URL mütləqdir") // Arxiv üçün də lazımdır
     private String videoUrl;
-    private MultipartFile videoFile;
 
     private boolean isFeatured;
 
