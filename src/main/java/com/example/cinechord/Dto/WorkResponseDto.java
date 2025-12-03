@@ -31,6 +31,7 @@ public class WorkResponseDto {
     private String productionYear;
 
     private boolean isFeatured;
+    private boolean isActive;
     private Integer sortOrder;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
