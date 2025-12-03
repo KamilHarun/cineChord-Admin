@@ -5,20 +5,6 @@ spring:
   application:
     name: CineChordBackend
 
-  mail:
-    host: smtp.gmail.com
-    port: 465
-    username: harunov21@gmail.com
-    password: ${MAIL_PASSWORD}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: false
-          ssl:
-            trust: smtp.gmail.com
-            enable: true
   devtools:
     restart:
       exclude: com/example/cinechord/Entity/**
@@ -32,8 +18,7 @@ spring:
 
   jpa:
     hibernate:
-      #Liquibase istifadə edildiyi üçün bu NONE olmalıdır.
-      ddl-auto: none
+      ddl-auto: none   # Liquibase istifadə edildiyi üçün NONE olmalıdır
     show-sql: true
     properties:
       hibernate:
@@ -42,7 +27,6 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
-
 
   servlet:
     multipart:
@@ -53,15 +37,21 @@ spring:
     resources:
       static-locations: file:./uploads/, classpath:/static/
 
+brevo:
+  api:
+    key: ${BREVO_API_KEY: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}
+  sender:
+    name: ${BREVO_SENDER_NAME:CineChord}
+    email: ${BREVO_SENDER_EMAIL:kamillharun1313@gmail.com}
+  recipient:
+    email: ${BREVO_RECIPIENT_EMAIL:harunov21@gmail.com}
+
 application:
-  # GİZLİ MƏLUMATLAR
   security:
     jwt:
-      # Varsağı dəyər yoxdur, local run zamanı IDE-də təyin edilməlidir.
       secret-key: ${JWT_SECRET}
       expiration: 90000000
 
-  # DATA INITIALIZER AYARLARI (YALNIZ DATAINITIALIZER ÜÇÜN)
   initializer:
     admin:
       username: ${DEFAULT_ADMIN_USERNAME:admin}

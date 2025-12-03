@@ -29,29 +29,28 @@ public class ContactServiceImpl implements ContactService {
     private final WorkMapper workMapper;
     private final MailService mailService;
 
-    @Value("${spring.mail.username}")
+    @Value("${brevo.recipient.email}")
     private String recipientEmail;
 
     @Override
     @Transactional
     public String sendMessage(ContactRequestDto contactRequestDto) {
 
-        // 1. Əvvəlcə database-ə yaz (tez)
+        // 1) DB-ə yaz
         Contact contact = contactMapper.toEntity(contactRequestDto);
         contactRepository.save(contact);
-        log.info("Contact saved to database from: {}", contactRequestDto.getEmail());
+        log.info("Contact saved from: {}", contactRequestDto.getEmail());
 
-        // 2. Email-i async göndər (background-da)
+        // 2) Mail-i async göndər
         String subject = buildSubject(contactRequestDto);
         String content = buildContent(contactRequestDto);
 
         CompletableFuture.runAsync(() -> {
             try {
                 mailService.sendSimpleMail(recipientEmail, subject, content);
-                log.info("✅ Contact email sent successfully from: {}", contactRequestDto.getEmail());
+                log.info("Email sent to {} from {}", recipientEmail, contactRequestDto.getEmail());
             } catch (Exception e) {
-                log.error("❌ Failed to send contact email from: {}", contactRequestDto.getEmail(), e);
-                // Email xətası DB-yə təsir etməsin
+                log.error("Email sending failed from {}", contactRequestDto.getEmail(), e);
             }
         });
 
@@ -59,23 +58,28 @@ public class ContactServiceImpl implements ContactService {
     }
 
     private String buildSubject(ContactRequestDto dto) {
-        String subject = dto.getSubject();
         return "🎬 Yeni Əlaqə Mesajı: " + (
-                subject != null && !subject.isEmpty() ?
-                        subject : "Mövzu qeyd edilməyib"
+                dto.getSubject() != null && !dto.getSubject().isEmpty()
+                        ? dto.getSubject()
+                        : "Mövzu yoxdur"
         );
     }
 
     private String buildContent(ContactRequestDto dto) {
-        return String.format(
-                "═══════════════════════════════\n" +
-                        "🎬 CINECHORD CONTACT FORM\n" +
-                        "═══════════════════════════════\n\n" +
-                        "👤 Ad: %s\n" +
-                        "📧 Email: %s\n\n" +
-                        "💬 Mesaj:\n%s\n\n" +
-                        "📰 Newsletter: %s\n" +
-                        "═══════════════════════════════",
+        return String.format("""
+                ═══════════════════════════════
+                🎬 CINECHORD CONTACT FORM
+                ═══════════════════════════════
+
+                👤 Ad: %s
+                📧 Email: %s
+
+                💬 Mesaj:
+                %s
+
+                📰 Newsletter: %s
+                ═══════════════════════════════
+                """,
                 dto.getName(),
                 dto.getEmail(),
                 dto.getMessage(),
@@ -83,24 +87,24 @@ public class ContactServiceImpl implements ContactService {
         );
     }
 
-
     @Override
     public List<ContactResponseDto> getAllMessages() {
-       return contactRepository.findAll().stream()
-                .map(contactMapper::toDto).toList();
+        return contactRepository.findAll().stream()
+                .map(contactMapper::toDto)
+                .toList();
     }
 
     @Override
     public List<ContactResponseDto> getUnreadMessages() {
-       return contactRepository.findAll().stream()
-                .map(contactMapper::toDto).toList();
+        return contactRepository.findAll().stream()
+                .map(contactMapper::toDto)
+                .toList();
     }
-
 
     @Override
     public void markAsRead(Long id) {
-        Contact contact = contactRepository.findById(id).orElseThrow(()->
-                new RuntimeException("Contact not found"));
+        Contact contact = contactRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Contact not found"));
         contact.setRead(true);
         contactRepository.save(contact);
     }
@@ -108,6 +112,5 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public void deleteMessage(Long id) {
         contactRepository.deleteById(id);
-
     }
 }
