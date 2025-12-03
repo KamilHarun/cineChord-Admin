@@ -19,6 +19,7 @@ public interface WorkMapper {
     WorkResponseDto toDto(Work work);
 
     // 3. Update (Mövcud olanı yeniləmək) - WorkMapper.java:31 XƏTASI FIX OLDU
-
+    @Mapping(target = "active", ignore = true)
+    @Mapping(target = "showInGallery", ignore = true)
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
