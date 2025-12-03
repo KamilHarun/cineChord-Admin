@@ -52,18 +52,16 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
+        // HƏLL OLUNMUŞ DÜZƏLİŞ: findAllByActiveTrue yerinə findAllByIsActiveTrue istifadə edilir
+        // Bu, Work Entity-dəki 'isActive' sahəsinə müraciəti düzəldir.
+        Page<Work> page = workRepository.findAllByIsActiveTrue(pageable);
 
-        // PageImpl istifadə edərək content-in heç vaxt null olmamasını təmin edirik
-        List<WorkResponseDto> safeContent = page.getContent() != null
-                ? page.getContent().stream().map(workMapper::toDto).toList()
-                : List.of();
+        page.getContent();
+        List<WorkResponseDto> safeContent = page.getContent()
+                .stream()
+                .map(workMapper::toDto).toList();
 
-        return new PageImpl<>(
-                safeContent,
-                pageable,
-                page.getTotalElements()
-        );
+        return new PageImpl<>(safeContent, pageable, page.getTotalElements());
     }
 
     @Override
