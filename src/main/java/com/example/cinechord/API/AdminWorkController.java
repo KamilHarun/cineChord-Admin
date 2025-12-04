@@ -45,16 +45,12 @@ public class AdminWorkController {
         return new ResponseEntity<>(workService.createWork(request, imageFile, previewVideoFile), HttpStatus.CREATED);
     }
 
-    // İşi Yenilə (Update)
     @PutMapping("/{id}")
     public ResponseEntity<WorkResponseDto> updateWork(
             @PathVariable Long id,
-            // DTO üçün:
-            @ModelAttribute WorkRequestDto request, // Qeyd: Bəzi Spring versiyalarında @RequestPart daha yaxşı işləyir.
-
-            // Fayllar üçün:
-            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile,
-            @RequestPart(value = "previewVideoFile", required = false) MultipartFile previewVideoFile
+            @ModelAttribute WorkRequestDto request,  // ← DƏYIŞDƏR
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(value = "previewVideoFile", required = false) MultipartFile previewVideoFile
     ) {
         return ResponseEntity.ok(workService.updateWork(id, request, imageFile, previewVideoFile));
     }
