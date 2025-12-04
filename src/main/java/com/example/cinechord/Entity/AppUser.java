@@ -32,9 +32,6 @@ public class AppUser extends BaseEntity implements  UserDetails, Serializable {
 
     private String email; // Şifrə bərpası üçün
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    private List<String> authorities = new ArrayList<>();
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         if (role == null || role.isEmpty()) {
