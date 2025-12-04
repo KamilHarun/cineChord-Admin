@@ -11,12 +11,12 @@ public interface WorkMapper {
     Work toEntity(WorkRequestDto requestDto);
     WorkResponseDto toDto(Work work);
 
-    @Mapping(target = "agency", source = "request.agency",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
-    @Mapping(target = "location", source = "request.location",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
-    @Mapping(target = "productionYear", source = "request.productionYear",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+//    @Mapping(target = "agency", source = "request.agency",
+//            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+//    @Mapping(target = "location", source = "request.location",
+//            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+//    @Mapping(target = "productionYear", source = "request.productionYear",
+//            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
 
