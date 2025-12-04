@@ -43,7 +43,7 @@ public class AdminWorkController {
         return new ResponseEntity<>(workService.createWork(request, imageFile, previewVideoFile), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/updateWork/{id}")
     public ResponseEntity<WorkResponseDto> updateWork(
             @PathVariable Long id,
             @ModelAttribute WorkRequestDto request,
