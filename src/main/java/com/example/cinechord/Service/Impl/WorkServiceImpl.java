@@ -114,7 +114,7 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        work.setActive(false); // Soft Delete - Qeyri-aktiv edir
+        work.setActive(false); // Soft Delete - Qeyri-aktiv
         Work savedWork = workRepository.save(work);
 
         return workMapper.toDto(savedWork);
@@ -127,7 +127,7 @@ public class WorkServiceImpl implements WorkService {
         }
         if (video != null && !video.isEmpty()) {
             String path = fileStorageService.save(video);
-            work.setPreviewVideoUrl(path); // və ya setVideoUrl, hansını istifadə edirsənsə
+            work.setPreviewVideoUrl(path);
         }
     }
 }

@@ -48,7 +48,7 @@ public class AdminWorkController {
     @PutMapping("/{id}")
     public ResponseEntity<WorkResponseDto> updateWork(
             @PathVariable Long id,
-            @ModelAttribute WorkRequestDto request,  // ← DƏYIŞDƏR
+            @ModelAttribute WorkRequestDto request,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             @RequestParam(value = "previewVideoFile", required = false) MultipartFile previewVideoFile
     ) {
