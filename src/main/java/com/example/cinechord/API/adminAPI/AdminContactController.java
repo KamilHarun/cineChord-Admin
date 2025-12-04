@@ -11,7 +11,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin/contacts")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AdminContactController {
 
     private final ContactService contactService;

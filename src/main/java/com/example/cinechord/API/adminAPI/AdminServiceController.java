@@ -13,7 +13,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin/services")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AdminServiceController {
 
     private final ServicesService servicesService;
