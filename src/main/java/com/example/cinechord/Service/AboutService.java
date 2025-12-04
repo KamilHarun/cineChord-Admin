@@ -1,7 +1,7 @@
 package com.example.cinechord.Service;
 
-import com.example.cinechord.Dto.AboutRequestDto;
-import com.example.cinechord.Dto.AboutResponseDto;
+import com.example.cinechord.Dto.request.AboutRequestDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 

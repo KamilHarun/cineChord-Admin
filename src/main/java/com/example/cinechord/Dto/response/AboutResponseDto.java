@@ -1,4 +1,4 @@
-package com.example.cinechord.Dto;
+package com.example.cinechord.Dto.response;
 
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
@@ -7,16 +7,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
-@Builder
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AboutRequestDto {
+@Builder
+public class AboutResponseDto {
 
     private String mainTitle;
     private String subTitle;
-    private String videoUrl;
+    private String videoUrl;  // Showreel videosu
 
+    // --- BÖLMƏLƏR ---
     @Column(columnDefinition = "TEXT")
     private String whoWeAreText;
 
@@ -28,8 +29,11 @@ public class AboutRequestDto {
     private MultipartFile videoFile;
 
 
-
+    // --- ƏLAQƏ MƏLUMATLARI (Footer və About səhifəsi üçün) ---
     private String email;
     private String phone;
     private String address;
+
+
+
 }

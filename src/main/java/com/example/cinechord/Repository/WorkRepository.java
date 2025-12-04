@@ -1,6 +1,5 @@
 package com.example.cinechord.Repository;
 
-import com.example.cinechord.Dto.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

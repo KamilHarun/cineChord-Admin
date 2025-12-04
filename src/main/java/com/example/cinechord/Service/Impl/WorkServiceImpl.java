@@ -1,8 +1,8 @@
 package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.WorkMapper;
-import com.example.cinechord.Dto.WorkRequestDto;
-import com.example.cinechord.Dto.WorkResponseDto;
+import com.example.cinechord.Dto.request.WorkRequestDto;
+import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
 import com.example.cinechord.Exception.WorkNotFoundException;
 import com.example.cinechord.Repository.WorkRepository;
@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.example.cinechord.Exception.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
 

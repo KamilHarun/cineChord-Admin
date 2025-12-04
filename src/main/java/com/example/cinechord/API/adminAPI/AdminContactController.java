@@ -1,6 +1,6 @@
-package com.example.cinechord.API;
+package com.example.cinechord.API.adminAPI;
 
-import com.example.cinechord.Dto.ContactResponseDto;
+import com.example.cinechord.Dto.response.ContactResponseDto;
 import com.example.cinechord.Service.ContactService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

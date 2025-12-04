@@ -1,4 +1,4 @@
-package com.example.cinechord.Dto;
+package com.example.cinechord.Dto.response;
 
 import com.example.cinechord.Enum.WorkType;
 import lombok.AllArgsConstructor;

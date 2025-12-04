@@ -1,7 +1,7 @@
 package com.example.cinechord.API;
 
-import com.example.cinechord.Dto.AuthResponseDto;
-import com.example.cinechord.Dto.LoginRequestDto;
+import com.example.cinechord.Dto.response.AuthResponseDto;
+import com.example.cinechord.Dto.request.LoginRequestDto;
 import com.example.cinechord.Service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

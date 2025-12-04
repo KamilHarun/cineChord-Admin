@@ -1,9 +1,9 @@
 package com.example.cinechord.API;
 
-import com.example.cinechord.Dto.AboutResponseDto;
-import com.example.cinechord.Dto.ContactRequestDto;
-import com.example.cinechord.Dto.ServiceResponseDto;
-import com.example.cinechord.Dto.WorkResponseDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
+import com.example.cinechord.Dto.request.ContactRequestDto;
+import com.example.cinechord.Dto.response.ServiceResponseDto;
+import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Service.AboutService;
 import com.example.cinechord.Service.ContactService;
 import com.example.cinechord.Service.ServicesService;

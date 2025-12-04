@@ -1,10 +1,9 @@
 package com.example.cinechord.Config;
 
-import com.example.cinechord.Dto.AboutRequestDto;
-import com.example.cinechord.Dto.AboutResponseDto;
+import com.example.cinechord.Dto.request.AboutRequestDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Entity.About;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 

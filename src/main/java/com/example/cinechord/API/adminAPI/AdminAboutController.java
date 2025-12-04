@@ -1,7 +1,7 @@
-package com.example.cinechord.API;
+package com.example.cinechord.API.adminAPI;
 
-import com.example.cinechord.Dto.AboutRequestDto;
-import com.example.cinechord.Dto.AboutResponseDto;
+import com.example.cinechord.Dto.request.AboutRequestDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Service.AboutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -12,9 +12,9 @@ import static org.springframework.http.HttpStatus.OK;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/about")
+@RequestMapping("/admin/about")
 @CrossOrigin(origins = "*")
-public class AboutController {
+public class AdminAboutController {
 
     private final AboutService aboutService;
 

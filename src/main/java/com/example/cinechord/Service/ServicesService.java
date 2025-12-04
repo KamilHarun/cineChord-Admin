@@ -1,9 +1,7 @@
 package com.example.cinechord.Service;
 
-import com.example.cinechord.Dto.ServiceRequestDto;
-import com.example.cinechord.Dto.ServiceResponseDto;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.example.cinechord.Dto.request.ServiceRequestDto;
+import com.example.cinechord.Dto.response.ServiceResponseDto;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

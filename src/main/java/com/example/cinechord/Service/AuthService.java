@@ -1,7 +1,7 @@
 package com.example.cinechord.Service;
 
-import com.example.cinechord.Dto.AuthResponseDto;
-import com.example.cinechord.Dto.LoginRequestDto;
+import com.example.cinechord.Dto.response.AuthResponseDto;
+import com.example.cinechord.Dto.request.LoginRequestDto;
 import org.springframework.stereotype.Service;
 
 @Service

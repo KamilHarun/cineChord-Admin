@@ -1,8 +1,8 @@
 package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.ServiceMapper;
-import com.example.cinechord.Dto.ServiceRequestDto;
-import com.example.cinechord.Dto.ServiceResponseDto;
+import com.example.cinechord.Dto.request.ServiceRequestDto;
+import com.example.cinechord.Dto.response.ServiceResponseDto;
 import com.example.cinechord.Entity.Service;
 import com.example.cinechord.Exception.ServiceNotFoundException;
 import com.example.cinechord.Repository.ServiceRepository;
@@ -11,11 +11,8 @@ import com.example.cinechord.Service.ServicesService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.example.cinechord.Exception.ErrorMessage.SERVICE_NOT_FOUND_EXCEPTION;
 

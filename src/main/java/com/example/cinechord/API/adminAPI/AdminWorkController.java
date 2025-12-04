@@ -1,10 +1,9 @@
-package com.example.cinechord.API;
+package com.example.cinechord.API.adminAPI;
 
-import com.example.cinechord.Dto.WorkRequestDto;
-import com.example.cinechord.Dto.WorkResponseDto;
+import com.example.cinechord.Dto.request.WorkRequestDto;
+import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Service.WorkService;
 import jakarta.validation.Valid;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
 
 @RequestMapping("/admin/works")

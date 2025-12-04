@@ -1,9 +1,8 @@
 package com.example.cinechord.Service.Impl;
 
-import com.example.cinechord.Dto.AuthResponseDto;
-import com.example.cinechord.Dto.LoginRequestDto;
+import com.example.cinechord.Dto.response.AuthResponseDto;
+import com.example.cinechord.Dto.request.LoginRequestDto;
 import com.example.cinechord.Entity.AppUser;
-import com.example.cinechord.Exception.ErrorMessage;
 import com.example.cinechord.Exception.UserNotFoundException;
 import com.example.cinechord.Repository.UserRepository;
 import com.example.cinechord.Service.AuthService;
@@ -15,8 +14,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 import static com.example.cinechord.Exception.ErrorMessage.USER_NOT_FOUND_EXCEPTION;
 

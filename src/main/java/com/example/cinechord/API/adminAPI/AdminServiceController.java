@@ -1,7 +1,7 @@
-package com.example.cinechord.API;
+package com.example.cinechord.API.adminAPI;
 
-import com.example.cinechord.Dto.ServiceRequestDto;
-import com.example.cinechord.Dto.ServiceResponseDto;
+import com.example.cinechord.Dto.request.ServiceRequestDto;
+import com.example.cinechord.Dto.response.ServiceResponseDto;
 import com.example.cinechord.Service.ServicesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

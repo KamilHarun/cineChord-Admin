@@ -1,19 +1,16 @@
 package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.AboutMapper;
-import com.example.cinechord.Dto.AboutRequestDto;
-import com.example.cinechord.Dto.AboutResponseDto;
+import com.example.cinechord.Dto.request.AboutRequestDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Entity.About;
 import com.example.cinechord.Repository.AboutRepository;
-import com.example.cinechord.Repository.ServiceRepository;
 import com.example.cinechord.Service.AboutService;
 import com.example.cinechord.Service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor

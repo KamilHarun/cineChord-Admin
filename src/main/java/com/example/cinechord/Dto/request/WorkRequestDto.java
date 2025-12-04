@@ -1,4 +1,4 @@
-package com.example.cinechord.Dto;
+package com.example.cinechord.Dto.request;
 
 import com.example.cinechord.Enum.WorkType;
 import jakarta.validation.constraints.NotBlank;

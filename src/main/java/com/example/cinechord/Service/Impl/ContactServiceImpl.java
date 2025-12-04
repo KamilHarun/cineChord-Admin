@@ -2,14 +2,13 @@ package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.ContactMapper;
 import com.example.cinechord.Config.WorkMapper;
-import com.example.cinechord.Dto.ContactRequestDto;
-import com.example.cinechord.Dto.ContactResponseDto;
+import com.example.cinechord.Dto.request.ContactRequestDto;
+import com.example.cinechord.Dto.response.ContactResponseDto;
 import com.example.cinechord.Entity.Contact;
 import com.example.cinechord.Exception.BadRequestException;
 import com.example.cinechord.Repository.ContactRepository;
 import com.example.cinechord.Service.ContactService;
 import com.example.cinechord.Service.MailService;
-import com.example.cinechord.Service.WorkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

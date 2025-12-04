@@ -1,7 +1,7 @@
 package com.example.cinechord.Config;
 
-import com.example.cinechord.Dto.ServiceRequestDto;
-import com.example.cinechord.Dto.ServiceResponseDto;
+import com.example.cinechord.Dto.request.ServiceRequestDto;
+import com.example.cinechord.Dto.response.ServiceResponseDto;
 import com.example.cinechord.Entity.Service;
 import org.mapstruct.*;
 

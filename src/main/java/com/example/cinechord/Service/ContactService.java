@@ -1,8 +1,7 @@
 package com.example.cinechord.Service;
 
-import com.example.cinechord.Dto.ContactRequestDto;
-import com.example.cinechord.Dto.ContactResponseDto;
-import com.example.cinechord.Entity.Contact;
+import com.example.cinechord.Dto.request.ContactRequestDto;
+import com.example.cinechord.Dto.response.ContactResponseDto;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
