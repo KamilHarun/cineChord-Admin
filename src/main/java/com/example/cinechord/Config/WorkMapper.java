@@ -22,6 +22,7 @@ public interface WorkMapper {
     @Mapping(target = "sortOrder", ignore = true)
     @Mapping(target = "showInGallery", ignore = true)
     @Mapping(target = "active", ignore = true)
+    @Mapping(target = "slug", ignore = true)
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
 
