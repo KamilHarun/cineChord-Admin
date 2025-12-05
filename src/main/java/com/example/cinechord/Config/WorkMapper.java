@@ -22,6 +22,7 @@ public interface WorkMapper {
     @Mapping(target = "sortOrder", ignore = true)
     @Mapping(target = "showInGallery", ignore = true)
 
+    // ✅ String field'lar
     @Mapping(target = "title", source = "title",
             nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "category", source = "category",
@@ -41,9 +42,9 @@ public interface WorkMapper {
     @Mapping(target = "productionYear", source = "productionYear",
             nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 
-    @Mapping(target = "isFeatured", source = "isFeatured",
+    @Mapping(target = "featured", source = "isFeatured",
             nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "isActive", source = "isActive",
+    @Mapping(target = "active", source = "isActive",
             nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
