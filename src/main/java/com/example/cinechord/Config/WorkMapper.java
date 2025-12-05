@@ -22,31 +22,6 @@ public interface WorkMapper {
     @Mapping(target = "sortOrder", ignore = true)
     @Mapping(target = "showInGallery", ignore = true)
 
-    // ✅ String field'lar
-    @Mapping(target = "title", source = "title",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "category", source = "category",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "clientName", source = "clientName",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "description", source = "description",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "videoUrl", source = "videoUrl",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "slug", source = "slug",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "location", source = "location",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "agency", source = "agency",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "productionYear", source = "productionYear",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-
-    @Mapping(target = "featured", source = "isFeatured",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "active", source = "isActive",
-            nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
 
