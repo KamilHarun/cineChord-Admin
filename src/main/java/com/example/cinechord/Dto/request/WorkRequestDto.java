@@ -14,24 +14,20 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class WorkRequestDto {
 
-    @NotBlank(message = "İşin başlığı (Title) mütləqdir")
+    @NotBlank(message = "Başlıq (Title) mütləqdir")
     private String title;
 
-    @NotNull(message = "Kateqoriya seçilməlidir")
-    private WorkType category; // Enum null ola bilməz
+    @NotNull(message = "Kateqoriya mütləqdir")
+    private WorkType category;
 
-    // Client adı opsional ola bilər, ona görə @NotBlank qoymuruq
     private String clientName;
-
     private String description;
-
-//    @NotBlank(message = "Video URL mütləqdir") // Arxiv üçün də lazımdır
     private String videoUrl;
 
     private boolean isFeatured;
     private boolean isActive;
 
-    private String slug; // URL üçün: "abb-tam-genc" (SEO)
+    private String slug;
     private String location;
     private String agency;
     private String productionYear;
