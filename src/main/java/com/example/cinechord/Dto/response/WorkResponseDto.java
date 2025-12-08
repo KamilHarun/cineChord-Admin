@@ -30,7 +30,7 @@ public class WorkResponseDto {
     private String agency;
     private String productionYear;
 
-    private boolean isFeatured;
+    private boolean featured;
     private boolean isActive;
     private Integer sortOrder;
     private LocalDateTime createdAt;

@@ -23,6 +23,7 @@ public interface WorkMapper {
     @Mapping(target = "showInGallery", ignore = true)
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "slug", ignore = true)
+//    @Mapping(target = "isFeatured" , ignore = true)
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
 
