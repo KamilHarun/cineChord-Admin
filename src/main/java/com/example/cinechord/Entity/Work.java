@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Getter
-@Setter
 @Table(name = "works")
 public class Work extends BaseEntity {
 
@@ -47,7 +45,7 @@ public class Work extends BaseEntity {
     private Integer sortOrder; // 1, 2, 3... (Sıralama)
 
     @Builder.Default
-    @Column(name = "is_Featured")
+    @Column(name = "is_featured")
     private boolean featured = false;
 
     @Builder.Default
