@@ -47,10 +47,12 @@ public class Work extends BaseEntity {
     private Integer sortOrder; // 1, 2, 3... (Sıralama)
 
     @Builder.Default
+    @Column(name = "is_Featured")
     private boolean featured = false;
 
     @Builder.Default
-    private boolean isActive = true;
+    @Column(name = "is_active")
+    private boolean active = true;
 
     private boolean showInGallery = true;
 }

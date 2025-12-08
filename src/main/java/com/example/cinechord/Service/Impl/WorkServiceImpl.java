@@ -33,20 +33,20 @@ public class WorkServiceImpl implements WorkService {
     @Override
     public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
         // Works Grid səhifəsi üçün (Aktiv və Qalereyada görünən)
-        return workRepository.findByIsActiveTrueAndShowInGalleryTrue(pageable)
+        return workRepository.findByActiveTrueAndShowInGalleryTrue(pageable)
                 .map(workMapper::toDto);
     }
 
     @Override
     public Page<WorkResponseDto> getArchiveWorks(Pageable pageable) {
         // Arxiv səhifəsi üçün (Sadəcə aktiv olanlar)
-        return workRepository.findAllByIsActiveTrue(pageable)
+        return workRepository.findAllByActiveTrue(pageable)
                 .map(workMapper::toDto);
     }
 
     @Override
     public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
-        return workRepository.findByIsActiveTrueAndFeaturedTrue(pageable)
+        return workRepository.findByActiveTrueAndFeaturedTrue(pageable)
                 .map(workMapper::toDto);
     }
 
@@ -54,7 +54,7 @@ public class WorkServiceImpl implements WorkService {
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
         // HƏLL OLUNMUŞ DÜZƏLİŞ: findAllByActiveTrue yerinə findAllByIsActiveTrue istifadə edilir
         // Bu, Work Entity-dəki 'isActive' sahəsinə müraciəti düzəldir.
-        Page<Work> page = workRepository.findAllByIsActiveTrue(pageable);
+        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
 
         page.getContent();
         List<WorkResponseDto> safeContent = page.getContent()

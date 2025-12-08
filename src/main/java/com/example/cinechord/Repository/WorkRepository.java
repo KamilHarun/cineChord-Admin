@@ -9,11 +9,11 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WorkRepository extends JpaRepository<Work,Long> {
-    Page<Work> findByIsActiveTrueAndShowInGalleryTrue(Pageable pageable);
+    Page<Work> findByActiveTrueAndShowInGalleryTrue(Pageable pageable);
 
-    Page<Work> findAllByIsActiveTrue(Pageable pageable);
+    Page<Work> findAllByActiveTrue(Pageable pageable);
 
-    Page<Work> findByIsActiveTrueAndFeaturedTrue(Pageable pageable);
+    Page<Work> findByActiveTrueAndFeaturedTrue(Pageable pageable);
 
 }
 

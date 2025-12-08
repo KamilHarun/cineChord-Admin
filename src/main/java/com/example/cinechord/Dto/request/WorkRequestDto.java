@@ -25,7 +25,7 @@ public class WorkRequestDto {
     private String videoUrl;
 
     private boolean featured;
-    private boolean isActive;
+    private boolean active;
 
     private String slug;
     private String location;
