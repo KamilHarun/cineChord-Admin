@@ -6,7 +6,7 @@ import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
 import com.example.cinechord.Exception.WorkNotFoundException;
 import com.example.cinechord.Repository.WorkRepository;
-import com.example.cinechord.Service.FileStorageService;
+import com.example.cinechord.Service.CloudinaryService;
 import com.example.cinechord.Service.WorkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ public class WorkServiceImpl implements WorkService {
 
     private final WorkRepository workRepository;
     private final WorkMapper workMapper;
-    private final FileStorageService fileStorageService;
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
@@ -120,13 +120,24 @@ public class WorkServiceImpl implements WorkService {
     }
 
     private void handleFiles(Work work, MultipartFile image, MultipartFile video) {
+        // Şəkil yüklənməsi
         if (image != null && !image.isEmpty()) {
-            String path = fileStorageService.save(image);
+            String path = cloudinaryService.uploadFile(image);
             work.setThumbnailUrl(path);
         }
+
+        // Video yüklənməsi
         if (video != null && !video.isEmpty()) {
-            String path = fileStorageService.save(video);
+            String path = cloudinaryService.uploadFile(video);
+
+            // 1. Preview videosu kimi təyin et
             work.setPreviewVideoUrl(path);
+
+            // 2. ƏLAVƏ: Əgər əsas video URL boşdursa, onu da bu video ilə doldur.
+            // (Çünki admin paneldən adətən tək bir video faylı gəlir)
+            if (work.getVideoUrl() == null || work.getVideoUrl().isEmpty()) {
+                work.setVideoUrl(path);
+            }
         }
     }
 }

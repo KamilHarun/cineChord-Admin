@@ -6,7 +6,7 @@ import com.example.cinechord.Dto.response.ServiceResponseDto;
 import com.example.cinechord.Entity.Service;
 import com.example.cinechord.Exception.ServiceNotFoundException;
 import com.example.cinechord.Repository.ServiceRepository;
-import com.example.cinechord.Service.FileStorageService;
+import com.example.cinechord.Service.CloudinaryService;
 import com.example.cinechord.Service.ServicesService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class ServicesServiceImpl implements ServicesService {
 
     private final ServiceRepository serviceRepository;
     private final ServiceMapper serviceMapper;
-    private final FileStorageService fileStorageService;
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public List<ServiceResponseDto> getAllService( ) {
@@ -54,7 +54,7 @@ public class ServicesServiceImpl implements ServicesService {
         if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
             try {
                 // Faylı yüklə və diskdəki yolu al
-                String videoPath = fileStorageService.save(request.getVideoFile());
+                String videoPath = cloudinaryService.uploadFile(request.getVideoFile());
 
                 // Entity-nin videoUrl sahəsinə diskdəki yolu yaz
                 entity.setVideoUrl(videoPath);
@@ -76,27 +76,27 @@ public class ServicesServiceImpl implements ServicesService {
         Service service = serviceRepository.findById(id)
                 .orElseThrow(() -> new ServiceNotFoundException(SERVICE_NOT_FOUND_EXCEPTION));
 
-        // 1. Öncə digər sahələri mapper ilə yenilə (video URL-ə toxunmamalıdır)
-        // Əgər mapper videoUrl-i null edirsə, bu nöqtədə service.getVideoUrl() köhnə dəyəri daşıyır.
+        // 1. Digər sahələri yenilə
         serviceMapper.updateEntityFromRequest(request, service);
 
-        // 2. Video silmək istəyirsə (köhnə URL-i silir və null edir)
+        // 2. Video silmək istəyirsə (Cloudinary-dən silmirik, sadəcə bazadan linki silirik)
         if (removeVideo) {
-            if (service.getVideoUrl() != null && !service.getVideoUrl().isEmpty()) {
-                fileStorageService.delete(service.getVideoUrl());
-                service.setVideoUrl(null);
+            service.setVideoUrl(null);
+        }
+        // 3. Yeni fayl varsa (Köhnə fayl Cloudinary-də qalır, yeni link yazılır)
+        else if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
+            try {
+                String newVideoPath = cloudinaryService.uploadFile(request.getVideoFile());
+                service.setVideoUrl(newVideoPath);
+            } catch (Exception e) {
+                log.error("Video yenilənərkən xəta: {}", e.getMessage());
             }
         }
-        // 3. Yeni fayl varsa (köhnəni silir və yenisini yazır)
-        else if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
-            if (service.getVideoUrl() != null && !service.getVideoUrl().isEmpty()) {
-                fileStorageService.delete(service.getVideoUrl());
-            }
-            String newVideoPath = fileStorageService.save(request.getVideoFile());
-            service.setVideoUrl(newVideoPath); // Bu xətt həmişə ən sonda icra olunmalıdır.
+        // 4. Əgər fayl yoxdursa, amma String kimi yeni link gəlibsə
+        else if (request.getVideoUrl() != null && !request.getVideoUrl().isEmpty()) {
+            service.setVideoUrl(request.getVideoUrl());
         }
 
-        // 4. Baza saxla
         return serviceMapper.toDto(serviceRepository.save(service));
     }
 
@@ -105,11 +105,6 @@ public class ServicesServiceImpl implements ServicesService {
     public void deleteService(Long id) {
         Service service = serviceRepository.findById(id)
                 .orElseThrow(() -> new ServiceNotFoundException("Service not found"));
-
-        if (service.getVideoUrl() != null) {
-            fileStorageService.delete(service.getVideoUrl());
-        }
-
         serviceRepository.delete(service);
     }
 }

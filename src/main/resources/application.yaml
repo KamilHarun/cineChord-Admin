@@ -46,6 +46,11 @@ brevo:
   recipient:
     email: ${BREVO_RECIPIENT_EMAIL:harunov21@gmail.com}
 
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
+
 application:
   security:
     jwt:
@@ -57,6 +62,8 @@ application:
       username: ${DEFAULT_ADMIN_USERNAME:admin}
       password: ${DEFAULT_ADMIN_PASSWORD:cinechordadmin}
       email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
+
+
 
 springdoc:
   api-docs:
