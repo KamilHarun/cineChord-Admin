@@ -52,5 +52,6 @@ public class Work extends BaseEntity {
     @Column(name = "is_active")
     private boolean active = true;
 
+    @Builder.Default
     private boolean showInGallery = true;
 }
