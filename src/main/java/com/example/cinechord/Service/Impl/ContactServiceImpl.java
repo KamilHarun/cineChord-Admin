@@ -35,21 +35,26 @@ public class ContactServiceImpl implements ContactService {
     @Transactional
     public String sendMessage(ContactRequestDto contactRequestDto) {
 
-        // 1) DB-ə yaz
+        // 1) DB-ə yazmaq (Olduğu kimi qalır)
         Contact contact = contactMapper.toEntity(contactRequestDto);
         contactRepository.save(contact);
-        log.info("Contact saved from: {}", contactRequestDto.getEmail());
+        log.info("Contact saved to DB from: {}", contactRequestDto.getEmail());
 
-        // 2) Mail-i async göndər
+        // 2) Mail məlumatlarını hazırlamaq
         String subject = buildSubject(contactRequestDto);
         String content = buildContent(contactRequestDto);
 
+        // Müştərinin emailini ayrıca götürürük
+        String customerEmail = contactRequestDto.getEmail();
+
+        // 3) Async qaydada mail göndərmək
         CompletableFuture.runAsync(() -> {
             try {
-                mailService.sendSimpleMail(recipientEmail, subject, content);
-                log.info("Email sent to {} from {}", recipientEmail, contactRequestDto.getEmail());
+                // DÜZƏLİŞ: 4 parametri (customerEmail daxil olmaqla) göndəririk
+                mailService.sendSimpleMail(recipientEmail, subject, content, customerEmail);
+
             } catch (Exception e) {
-                log.error("Email sending failed from {}", contactRequestDto.getEmail(), e);
+                log.error("Email sending process failed for user: {}", customerEmail, e);
             }
         });
 
@@ -65,26 +70,25 @@ public class ContactServiceImpl implements ContactService {
     }
 
     private String buildContent(ContactRequestDto dto) {
+        // Mətni biraz səliqəyə saldım, <br> HTML teqləri ilə, çünki MailService-də HTML kimi göndəririk
         return String.format("""
-                ═══════════════════════════════
-                🎬 CINECHORD CONTACT FORM
-                ═══════════════════════════════
-
-                👤 Ad: %s
-                📧 Email: %s
-
-                💬 Mesaj:
-                %s
-
-                📰 Newsletter: %s
-                ═══════════════════════════════
+                <h3>🎬 CINECHORD CONTACT FORM</h3>
+                <hr>
+                <p><strong>👤 Ad:</strong> %s</p>
+                <p><strong>📧 Email:</strong> %s</p>
+                <p><strong>📰 Newsletter:</strong> %s</p>
+                <br>
+                <p><strong>💬 Mesaj:</strong></p>
+                <p>%s</p>
+                <hr>
                 """,
                 dto.getName(),
                 dto.getEmail(),
-                dto.getMessage(),
-                dto.isNewsletter() ? "✓ Bəli" : "✗ Xeyr"
+                dto.isNewsletter() ? "Bəli" : "Xeyr",
+                dto.getMessage().replace("\n", "<br>") // Mesajdakı yeni sətirləri HTML-ə çevirir
         );
     }
+
 
     @Override
     public List<ContactResponseDto> getAllMessages() {

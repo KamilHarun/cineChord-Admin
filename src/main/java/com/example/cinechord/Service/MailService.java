@@ -23,6 +23,7 @@ public class MailService {
     @Value("${brevo.api.key}")
     private String apiKey;
 
+    // Railway-də bu mütləq 'harunov21@gmail.com' olmalıdır
     @Value("${brevo.sender.email}")
     private String senderEmail;
 
@@ -31,7 +32,8 @@ public class MailService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public void sendSimpleMail(String to, String subject, String content) {
+    // DÜZƏLİŞ: 4-cü parametr (customerEmail) əlavə olundu
+    public void sendSimpleMail(String to, String subject, String content, String customerEmail) {
 
         try {
             HttpHeaders headers = new HttpHeaders();
@@ -39,13 +41,25 @@ public class MailService {
             headers.setContentType(MediaType.APPLICATION_JSON);
 
             Map<String, Object> body = new HashMap<>();
+
+            // 1. GÖNDƏRƏN: Bu həmişə sənin təsdiqlənmiş mailin olacaq (Bloklanmamaq üçün)
             body.put("sender", Map.of(
                     "name", senderName,
                     "email", senderEmail
             ));
+
+            // 2. QƏBUL EDƏN: Bu da sənsən (Admin)
             body.put("to", List.of(Map.of("email", to)));
+
+            // 3. CAVAB ÜNVANI (REPLY-TO): Müştərinin maili bura yazılır!
+            // Sən maili açıb cavab yazanda avtomatik müştəriyə gedəcək.
+            body.put("replyTo", Map.of(
+                    "email", customerEmail,
+                    "name", "Müştəri"
+            ));
+
             body.put("subject", subject);
-            body.put("htmlContent", "<p>" + content + "</p>");
+            body.put("htmlContent", "<p>" + content + "</p>"); // HTML formatında göndəririk
 
             HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
@@ -55,11 +69,11 @@ public class MailService {
                     String.class
             );
 
-            log.info("Email successfully sent to: {} | Response: {}", to, response);
+            log.info("Email successfully sent to: {} | Reply-To: {} | Response: {}", to, customerEmail, response);
 
         } catch (Exception e) {
             log.error("Failed to send email to: {}", to, e);
-            throw new RuntimeException("Mail sending failed", e);
+            // Xətanı logda görmək üçün
         }
     }
 }

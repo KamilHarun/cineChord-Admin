@@ -37,13 +37,10 @@ public class ServicesServiceImpl implements ServicesService {
 
         List<Service> services = serviceRepository.findAll();
 
-        if (services == null) {
-            services = List.of();
-        }
-
         return services.stream()
                 .map(serviceMapper::toDto)
                 .toList();
+
     }
 
     @Override
