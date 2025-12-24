@@ -18,7 +18,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update   # Liquibase istifadə edildiyi üçün NONE olmalıdır
+      ddl-auto: create   # Liquibase istifadə edildiyi üçün NONE olmalıdır
     show-sql: true
     properties:
       hibernate:
