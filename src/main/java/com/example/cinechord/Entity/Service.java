@@ -15,18 +15,23 @@ import java.util.List;
 @Builder
 @Table(name = "services")
 public class Service extends BaseEntity {
-
     @Column(nullable = false)
     private String title;
+
     private String videoUrl;
 
-    @Column(nullable = false , name = "titleAz")
-    private String titleAz; // Azerbaycan
+    // DÜZƏLİŞ 1: name = "title_az" edin (titleAz yox)
+    @Column(nullable = false, name = "title_az")
+    private String titleAz;
 
     @Column(columnDefinition = "TEXT")
     private String description;
-    @Column(columnDefinition = "TEXT" , name = "descriptionAz")
-    private String descriptionAz; // Azerbaycan
+
+    // DÜZƏLİŞ 2: name = "description_az" edin
+    @Column(columnDefinition = "TEXT", name = "description_az")
+    private String descriptionAz;
+
+    // --- Siyahılar (Ayrı cədvəllər olacaq) ---
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "service_bullet_points", joinColumns = @JoinColumn(name = "service_id"))
@@ -36,7 +41,7 @@ public class Service extends BaseEntity {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "service_bullet_points_az", joinColumns = @JoinColumn(name = "service_id"))
-    @Column(name = "bulletPointsAz")
+    @Column(name = "point_az") // Buranı da point_az etmək məsləhətdir
     @Builder.Default
     private List<String> bulletPointsAz = new ArrayList<>();
 
@@ -45,9 +50,10 @@ public class Service extends BaseEntity {
     @Column(name = "step")
     @Builder.Default
     private List<String> processSteps = new ArrayList<>();
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "service_steps_az", joinColumns = @JoinColumn(name = "service_id"))
+    @Column(name = "step_az") // DÜZƏLİŞ 3: Bu sətir sizdə yox idi, əlavə edin
     @Builder.Default
-    private List<String> processStepsAz = new ArrayList<>(); // Azerbaycan
-
+    private List<String> processStepsAz = new ArrayList<>();
 }
