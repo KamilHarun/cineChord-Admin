@@ -20,12 +20,12 @@ public class Service extends BaseEntity {
     private String title;
     private String videoUrl;
 
-    @Column(nullable = false)
+    @Column(nullable = false , name = "titleAz")
     private String titleAz; // Azerbaycan
 
     @Column(columnDefinition = "TEXT")
     private String description;
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT" , name = "descriptionAz")
     private String descriptionAz; // Azerbaycan
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -36,7 +36,7 @@ public class Service extends BaseEntity {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "service_bullet_points_az", joinColumns = @JoinColumn(name = "service_id"))
-    @Column(name = "point")
+    @Column(name = "bulletPointsAz")
     @Builder.Default
     private List<String> bulletPointsAz = new ArrayList<>();
 
