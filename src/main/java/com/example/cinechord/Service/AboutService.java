@@ -8,7 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public interface AboutService {
 
-    AboutResponseDto getAboutInfos();
+    AboutResponseDto getAboutInfos(String lang);
 
 
     AboutResponseDto updateAboutPage(AboutRequestDto request, MultipartFile videoFile);

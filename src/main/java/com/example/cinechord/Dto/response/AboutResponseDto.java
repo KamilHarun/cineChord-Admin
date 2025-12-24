@@ -14,26 +14,31 @@ import org.springframework.web.multipart.MultipartFile;
 public class AboutResponseDto {
 
     private String mainTitle;
-    private String subTitle;
-    private String videoUrl;  // Showreel videosu
+    private String mainTitleAz;
 
-    // --- BÖLMƏLƏR ---
+    private String subTitle;
+    private String subTitleAz;
+
     @Column(columnDefinition = "TEXT")
     private String whoWeAreText;
+
+    @Column(columnDefinition = "TEXT")
+    private String whoWeAreTextAz;
 
     @Column(columnDefinition = "TEXT")
     private String ourMissionText;
 
     @Column(columnDefinition = "TEXT")
+    private String ourMissionTextAz;
+    @Column(columnDefinition = "TEXT")
     private String ourApproachText;
-    private MultipartFile videoFile;
 
-
-    // --- ƏLAQƏ MƏLUMATLARI (Footer və About səhifəsi üçün) ---
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachTextAz;
+    private String address;
+    private String addressAz;
     private String email;
     private String phone;
-    private String address;
-
-
+    private String videoUrl;
 
 }

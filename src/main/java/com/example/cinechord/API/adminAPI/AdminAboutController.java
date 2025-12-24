@@ -19,8 +19,10 @@ public class AdminAboutController {
     private final AboutService aboutService;
 
     @GetMapping("/getAbout")
-    public ResponseEntity<AboutResponseDto> getAbout() {
-        return new ResponseEntity<>(aboutService.getAboutInfos() , OK);
+    public ResponseEntity<AboutResponseDto> getAbout(
+            @RequestParam(value = "lang", required = false, defaultValue = "en") String lang)
+    {
+        return new ResponseEntity<>(aboutService.getAboutInfos(lang) , OK);
     }
 
     @PutMapping("/updateAbout")

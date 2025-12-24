@@ -14,17 +14,17 @@ import java.util.List;
 @NoArgsConstructor
 public class ServiceResponseDto {
 
-    private Long id;
     private String title;
+    private String titleAz;
+
     private String description;
-    private String iconClass;
-    private String videoUrl;
+    private String descriptionAz;
 
     private List<String> bulletPoints;
-    private List<String> processSteps;
+    private List<String> bulletPointsAz;
 
-//    private Integer sortOrder;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-//    private boolean isActive;
+    private List<String> processSteps;
+    private List<String> processStepsAz;
+    private String iconClass;
+    private String videoUrl;
 }

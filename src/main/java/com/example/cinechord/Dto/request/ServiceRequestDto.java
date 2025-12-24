@@ -14,20 +14,19 @@ import java.util.List;
 @Builder
 public class ServiceRequestDto {
 
-    @NotBlank(message = "Xidmət adı boş ola bilməz")
     private String title;
+    private String titleAz;
 
     private String description;
+    private String descriptionAz;
 
-    @NotBlank(message = "İkon klassı (FontAwesome) yazılmalıdır")
+    private List<String> bulletPoints;
+    private List<String> bulletPointsAz;
+
+    private List<String> processSteps;
+    private List<String> processStepsAz;
     private String iconClass;
-
     private String videoUrl;
     private MultipartFile videoFile;
 
-    private List<String> bulletPoints;
-    private List<String> processSteps;
-
-//    private Integer sortOrder;
-//    private boolean isActive;
 }

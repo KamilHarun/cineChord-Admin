@@ -8,7 +8,7 @@ import java.util.List;
 
 @Service
 public interface ServicesService {
-    List<ServiceResponseDto> getAllService();
+    List<ServiceResponseDto> getAllService(String lang);
 
     List<ServiceResponseDto> getAllServicesForAdmin();
 

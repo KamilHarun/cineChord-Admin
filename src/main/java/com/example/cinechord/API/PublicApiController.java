@@ -51,13 +51,17 @@ public class PublicApiController {
     }
                           //SERVICE
     @GetMapping("/service")
-    public ResponseEntity<List<ServiceResponseDto>> getALLService(){
-        return new ResponseEntity<>(servicesService.getAllService() ,OK);
+    public ResponseEntity<List<ServiceResponseDto>> getALLService(
+            @RequestParam(value = "lang", required = false, defaultValue = "en") String lang) {
+    {
+        return new ResponseEntity<>(servicesService.getAllService(lang) ,OK);
     }
-                          //ABOUT
+    }                 //ABOUT
     @GetMapping("/about")
-    public ResponseEntity<AboutResponseDto> getAboutInfo(){
-        return new ResponseEntity<>(aboutService.getAboutInfos() ,OK);
+    public ResponseEntity<AboutResponseDto> getAboutInfo(
+            @RequestParam(value = "lang" , required = false) String lang
+    ){
+        return new ResponseEntity<>(aboutService.getAboutInfos(lang) ,OK);
     }
                             //CONTACT
     @PostMapping("/createMessage")

@@ -14,22 +14,26 @@ import org.springframework.web.multipart.MultipartFile;
 public class AboutRequestDto {
 
     private String mainTitle;
+    private String mainTitleAz;
+
     private String subTitle;
-    private String videoUrl;
+    private String subTitleAz;
 
     @Column(columnDefinition = "TEXT")
     private String whoWeAreText;
 
     @Column(columnDefinition = "TEXT")
+    private String whoWeAreTextAz;
+
+    @Column(columnDefinition = "TEXT")
     private String ourMissionText;
+    @Column(columnDefinition = "TEXT")
+    private String ourMissionTextAz;
 
     @Column(columnDefinition = "TEXT")
     private String ourApproachText;
-    private MultipartFile videoFile;
-
-
-
-    private String email;
-    private String phone;
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachTextAz;
     private String address;
+    private String addressAz;
 }

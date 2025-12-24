@@ -12,26 +12,32 @@ import lombok.*;
 @Table(name = "about_page")
 public class About extends BaseEntity {
 
-    // --- BAŞLIQ VƏ VİDEO ---
-    private String mainTitle; // "OUR STORY"
-    private String subTitle;  // "We are a story-first creative studio..."
+    private String mainTitle; // İngilizce
+    private String mainTitleAz; // Azerbaycan ← YENİ
+
+    private String subTitle; // İngilizce
+    private String subTitleAz; // Azerbaycan ← YENİ
+
+    @Column(columnDefinition = "TEXT")
+    private String whoWeAreText; // İngilizce
+
+    @Column(columnDefinition = "TEXT")
+    private String whoWeAreTextAz; // Azerbaycan ← YENİ
+
+    @Column(columnDefinition = "TEXT")
+    private String ourMissionText; // İngilizce
+
+    @Column(columnDefinition = "TEXT")
+    private String ourMissionTextAz; // Azerbaycan ← YENİ
+
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachText; // İngilizce
+
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachTextAz; // Azerbaycan ← YENİ
+
+    private String address; // İngilizce
+    private String addressAz; // Azerbaycan ← YENİ
     private String videoUrl;
-    // Showreel videosu
 
-    // --- BÖLMƏLƏR ---
-    @Column(columnDefinition = "TEXT")
-    private String whoWeAreText;
-
-    @Column(columnDefinition = "TEXT")
-    private String ourMissionText;
-
-    @Column(columnDefinition = "TEXT")
-    private String ourApproachText;
-
-    // --- ƏLAQƏ MƏLUMATLARI (Footer və About səhifəsi üçün) ---
-    private String email;
-    private String phone;
-    private String address;
-
-    // Bu cədvəldə yalnız 1 sətir olmalıdır (Singleton məntiqi)
 }

@@ -26,12 +26,16 @@ public class ServicesServiceImpl implements ServicesService {
     private final CloudinaryService cloudinaryService;
 
     @Override
-    public List<ServiceResponseDto> getAllService( ) {
-        List<Service> all = serviceRepository.findAll();
-        return all.stream()
-                .map(serviceMapper::toDto).toList();
-    }
+    public List<ServiceResponseDto> getAllService(String lang) {
 
+        boolean isAz = "az".equalsIgnoreCase(lang);
+
+        return serviceRepository.findAll().stream()
+                .map(service -> isAz
+                        ? serviceMapper.toAzDto(service)
+                        : serviceMapper.toEnDto(service))
+                .toList();
+    }
 
     public List<ServiceResponseDto> getAllServicesForAdmin() {
 

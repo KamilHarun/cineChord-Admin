@@ -22,15 +22,17 @@ public class AboutServiceImpl implements AboutService {
     private final CloudinaryService cloudinaryService;
 
     @Override
-    public AboutResponseDto getAboutInfos() {
+    public AboutResponseDto getAboutInfos(String lang) {
         About about = aboutRepository.findById(1L).orElseGet(() -> {
             About newAbout = new About();
             newAbout.setId(1L);
             newAbout.setMainTitle("OUR STORY");
             return newAbout;
         });
-        return aboutMapper.toAboutResponseDto(about);
 
+        if ("az".equalsIgnoreCase(lang))
+            return aboutMapper.toAboutResponseDtoAz(about);
+        return aboutMapper.toAboutResponseDto(about);
     }
 
     @Override

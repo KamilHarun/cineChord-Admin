@@ -31,4 +31,5 @@ public class WorkRequestDto {
     private String location;
     private String agency;
     private String productionYear;
+
 }
