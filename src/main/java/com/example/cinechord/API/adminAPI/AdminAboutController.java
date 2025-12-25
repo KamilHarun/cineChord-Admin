@@ -13,7 +13,6 @@ import static org.springframework.http.HttpStatus.OK;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin/about")
-@CrossOrigin(origins = "*")
 public class AdminAboutController {
 
     private final AboutService aboutService;

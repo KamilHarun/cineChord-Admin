@@ -39,5 +39,7 @@ public class About extends BaseEntity {
     private String address; // İngilizce
     private String addressAz; // Azerbaycan ← YENİ
     private String videoUrl;
+    private String email;
+    private String phone;
 
 }

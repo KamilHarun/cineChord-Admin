@@ -36,4 +36,8 @@ public class AboutRequestDto {
     private String ourApproachTextAz;
     private String address;
     private String addressAz;
+    private String email;
+    private String phone;
+
+
 }

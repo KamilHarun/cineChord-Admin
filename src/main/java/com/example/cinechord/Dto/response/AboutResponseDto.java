@@ -37,8 +37,8 @@ public class AboutResponseDto {
     private String ourApproachTextAz;
     private String address;
     private String addressAz;
-    private String email;
-    private String phone;
+    private String emailAddress;
+    private String phoneNumber;
     private String videoUrl;
 
 }
