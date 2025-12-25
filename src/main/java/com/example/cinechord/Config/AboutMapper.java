@@ -11,19 +11,11 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring" , unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AboutMapper {
 
-    // Mövcud (EN default)
+
+    // Response DTO - İngilis (default)
     AboutResponseDto toAboutResponseDto(About about);
 
-    // AZ mapping
-    @Mapping(source = "mainTitleAz", target = "mainTitle")
-    @Mapping(source = "subTitleAz", target = "subTitle")
-    @Mapping(source = "whoWeAreTextAz", target = "whoWeAreText")
-    @Mapping(source = "ourMissionTextAz", target = "ourMissionText")
-    @Mapping(source = "ourApproachTextAz", target = "ourApproachText")
-    @Mapping(source = "addressAz", target = "address")
-    void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
-
-    // AZ mapping
+    // Response DTO - Azərbaycan
     @Mapping(source = "mainTitleAz", target = "mainTitle")
     @Mapping(source = "subTitleAz", target = "subTitle")
     @Mapping(source = "whoWeAreTextAz", target = "whoWeAreText")
@@ -31,4 +23,19 @@ public interface AboutMapper {
     @Mapping(source = "ourApproachTextAz", target = "ourApproachText")
     @Mapping(source = "addressAz", target = "address")
     AboutResponseDto toAboutResponseDtoAz(About about);
+
+    // ✅ DÜZƏLİŞ: HƏM İNGİLİS, HƏM AZƏRBAYCAN field-lərini map et
+    @Mapping(source = "mainTitle", target = "mainTitle")
+    @Mapping(source = "mainTitleAz", target = "mainTitleAz")
+    @Mapping(source = "subTitle", target = "subTitle")
+    @Mapping(source = "subTitleAz", target = "subTitleAz")
+    @Mapping(source = "whoWeAreText", target = "whoWeAreText")
+    @Mapping(source = "whoWeAreTextAz", target = "whoWeAreTextAz")
+    @Mapping(source = "ourMissionText", target = "ourMissionText")
+    @Mapping(source = "ourMissionTextAz", target = "ourMissionTextAz")
+    @Mapping(source = "ourApproachText", target = "ourApproachText")
+    @Mapping(source = "ourApproachTextAz", target = "ourApproachTextAz")
+    @Mapping(source = "address", target = "address")
+    @Mapping(source = "addressAz", target = "addressAz")
+    void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
 }
