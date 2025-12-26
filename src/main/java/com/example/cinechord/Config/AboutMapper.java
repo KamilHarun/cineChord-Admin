@@ -37,5 +37,7 @@ public interface AboutMapper {
     @Mapping(source = "ourApproachTextAz", target = "ourApproachTextAz")
     @Mapping(source = "address", target = "address")
     @Mapping(source = "addressAz", target = "addressAz")
+    @Mapping(source = "phone" , target = "phone")
+    @Mapping(source = "email" , target = "email")
     void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
 }
