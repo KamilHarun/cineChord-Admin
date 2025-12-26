@@ -2,6 +2,7 @@ package com.example.cinechord.Service;
 
 import com.example.cinechord.Dto.request.ContactRequestDto;
 import com.example.cinechord.Dto.response.ContactResponseDto;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,4 +19,8 @@ public interface ContactService {
     void markAsRead(Long id);
 
     void deleteMessage(Long id);
+
+    List<ContactResponseDto> getContactInfos();
+
+
 }

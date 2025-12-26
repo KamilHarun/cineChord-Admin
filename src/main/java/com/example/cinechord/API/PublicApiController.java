@@ -2,6 +2,7 @@ package com.example.cinechord.API;
 
 import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Dto.request.ContactRequestDto;
+import com.example.cinechord.Dto.response.ContactResponseDto;
 import com.example.cinechord.Dto.response.ServiceResponseDto;
 import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Service.AboutService;
@@ -68,5 +69,10 @@ public class PublicApiController {
     public ResponseEntity<String> sendMessage (@RequestBody @Valid ContactRequestDto contactRequestDto){
             contactService.sendMessage(contactRequestDto);
             return ResponseEntity.ok("Mesajınız göndərildi!");
+        }
+
+        @GetMapping("/contact")
+    public ResponseEntity<List<ContactResponseDto>> getContacts(){
+        return new ResponseEntity<>(contactService.getContactInfos(), OK);
         }
     }

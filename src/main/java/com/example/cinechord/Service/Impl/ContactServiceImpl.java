@@ -120,4 +120,12 @@ public class ContactServiceImpl implements ContactService {
         }
         contactRepository.deleteById(id);
     }
+
+    @Override
+    public List<ContactResponseDto> getContactInfos() {
+       return contactRepository.findAll().stream()
+                .map(contactMapper::toDto)
+                .collect(Collectors.toList());
+
+    }
 }
