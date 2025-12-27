@@ -30,8 +30,9 @@ public class AdminServiceController {
     @PutMapping("/{id}")
     public ResponseEntity<ServiceResponseDto> updateService(
             @PathVariable Long id,
-            @ModelAttribute ServiceRequestDto request,  boolean removeVideo) {
-        return ResponseEntity.ok(servicesService.updateService(id, request ,removeVideo));
+            @ModelAttribute ServiceRequestDto request,
+            @RequestParam(required = false, defaultValue = "false") boolean removeVideo) {
+        return ResponseEntity.ok(servicesService.updateService(id, request, removeVideo));
     }
 
     @DeleteMapping("/{id}")
