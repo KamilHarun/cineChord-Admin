@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -40,5 +42,11 @@ public class AboutResponseDto {
     private String email;
     private String phone;
     private String videoUrl;
+    // ✅ Why CineChord - sadəcə media
+    private String whyMediaUrl;
+    private String whyMediaType;
+
+    // ✅ Team Members
+    private List<TeamMemberResponseDto> teamMembers;
 
 }

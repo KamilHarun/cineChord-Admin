@@ -1,8 +1,12 @@
 package com.example.cinechord.Service;
 
 import com.example.cinechord.Dto.request.ServiceRequestDto;
+import com.example.cinechord.Dto.request.TeamMemberRequestDto;
+import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Dto.response.ServiceResponseDto;
+import com.example.cinechord.Dto.response.TeamMemberResponseDto;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -15,7 +19,7 @@ public interface ServicesService {
 
     ServiceResponseDto createService(ServiceRequestDto request);
 
-    ServiceResponseDto updateService(Long id, ServiceRequestDto request ,  boolean removeVideo);
+    ServiceResponseDto updateService(Long id, ServiceRequestDto request, boolean removeVideo);
 
     void deleteService(Long id);
 

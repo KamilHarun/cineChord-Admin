@@ -2,6 +2,10 @@ package com.example.cinechord.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.core.annotation.Order;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
@@ -41,5 +45,12 @@ public class About extends BaseEntity {
     private String videoUrl;
     private String email;
     private String phone;
+    private String whyMediaUrl;
+    private String whyMediaType; // "video" or "image"
+
+    @OneToMany( mappedBy = "about", cascade = CascadeType.ALL)
+    @OrderBy("displayOrder ASC")
+    private List<TeamMember> teamMembers = new ArrayList<>();
+
 
 }

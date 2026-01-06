@@ -21,7 +21,6 @@ public class AboutRequestDto {
 
     @Column(columnDefinition = "TEXT")
     private String whoWeAreText;
-
     @Column(columnDefinition = "TEXT")
     private String whoWeAreTextAz;
 
@@ -34,10 +33,14 @@ public class AboutRequestDto {
     private String ourApproachText;
     @Column(columnDefinition = "TEXT")
     private String ourApproachTextAz;
+
     private String address;
     private String addressAz;
     private String email;
     private String phone;
+
+    // ✅ Why media type (admin paneldən seçəcək)
+    private String whyMediaType; // "video" or "image"
 
 
 }
