@@ -35,28 +35,30 @@ public class AboutServiceImpl implements AboutService {
     private final TeamMemberRepository teamMemberRepository;
 
     @Override
+    @Transactional // Verilənlər bazası bağlantısını açıq saxlayır
     public AboutResponseDto getAboutInfos(String lang) {
-        About about = aboutRepository.findById(1L).orElseGet(() -> {
+        // ID-yə bağlı qalmadan ilk tapılan məlumatı götürürük
+        About about = aboutRepository.findFirstByOrderByIdAsc().orElseGet(() -> {
             About newAbout = new About();
-            newAbout.setId(1L);
             newAbout.setMainTitle("OUR STORY");
-            return newAbout;
+            return aboutRepository.save(newAbout); // Baza boşdursa, yeni sətir yaradır
         });
 
-        if ("az".equalsIgnoreCase(lang))
+        if ("az".equalsIgnoreCase(lang)) {
             return aboutMapper.toAboutResponseDtoAz(about);
+        }
         return aboutMapper.toAboutResponseDto(about);
     }
 
     @Override
+    @Transactional
     public AboutResponseDto updateAboutPage(AboutRequestDto request, MultipartFile videoFile) {
-
-        // 1. Entity-nin tapılması
-        About about = aboutRepository.findById(1L)
+        // 1. findById(1L) əvəzinə yenə ilk tapılanı götürürük
+        About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseGet(() -> {
                     About newAbout = new About();
-                    newAbout.setId(1L);
-                    return newAbout;
+                    // Lazım gələrsə burada default dəyərlər set et
+                    return aboutRepository.save(newAbout);
                 });
 
         // 2. Mətn Məlumatlarının Yenilənməsi
@@ -149,9 +151,10 @@ public class AboutServiceImpl implements AboutService {
     // ============================================
 
     @Override
+    @Transactional
     public List<TeamMemberResponseDto> getAllTeamMembers(String lang) {
         About about = aboutRepository.findFirstByOrderByIdAsc()
-                .orElseThrow(() -> new AboutNotFoundException(ErrorMessage.ABOUT_NOT_FOUND_EXCEPTION));
+                .orElseThrow(() -> new AboutNotFoundException("About page data not found"));
 
         List<TeamMember> teamMembers = about.getTeamMembers();
 
