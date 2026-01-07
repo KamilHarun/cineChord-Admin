@@ -38,6 +38,8 @@ public class AboutRequestDto {
     private String addressAz;
     private String email;
     private String phone;
+    private String whyTitle;
+    private String whyTitleAz;
 
     // ✅ Why media type (admin paneldən seçəcək)
     private String whyMediaType; // "video" or "image"

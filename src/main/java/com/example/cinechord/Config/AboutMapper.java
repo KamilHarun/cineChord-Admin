@@ -32,6 +32,9 @@ public interface AboutMapper {
     @Mapping(source = "ourMissionTextAz", target = "ourMissionText")
     @Mapping(source = "ourApproachTextAz", target = "ourApproachText")
     @Mapping(source = "addressAz", target = "address")
+    // ✅ WHY CINECHORD FIELD-LƏRİ (ƏLAVƏ EDİLDİ)
+    @Mapping(source = "whyTitleAz", target = "whyTitle")
+    @Mapping(source = "whyDescriptionAz", target = "whyDescription")
     @Mapping(source = "teamMembers", target = "teamMembers", qualifiedByName = "mapTeamMembersAz")
     AboutResponseDto toAboutResponseDtoAz(About about);
 
@@ -48,6 +51,11 @@ public interface AboutMapper {
     @Mapping(source = "ourMissionTextAz", target = "ourMissionTextAz")
     @Mapping(source = "ourApproachText", target = "ourApproachText")
     @Mapping(source = "ourApproachTextAz", target = "ourApproachTextAz")
+    // ✅ WHY CINECHORD FIELD-LƏRİ (ƏLAVƏ EDİLDİ)
+    @Mapping(source = "whyTitle", target = "whyTitle")
+    @Mapping(source = "whyTitleAz", target = "whyTitleAz")
+    @Mapping(source = "whyDescription", target = "whyDescription")
+    @Mapping(source = "whyDescriptionAz", target = "whyDescriptionAz")
     @Mapping(source = "address", target = "address")
     @Mapping(source = "addressAz", target = "addressAz")
     @Mapping(source = "phone", target = "phone")

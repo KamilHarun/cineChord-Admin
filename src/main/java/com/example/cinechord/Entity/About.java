@@ -47,6 +47,8 @@ public class About extends BaseEntity {
     private String phone;
     private String whyMediaUrl;
     private String whyMediaType; // "video" or "image"
+    private String whyTitle;
+    private String whyTitleAz;
 
     @OneToMany( mappedBy = "about", cascade = CascadeType.ALL)
     @OrderBy("displayOrder ASC")

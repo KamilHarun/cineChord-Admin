@@ -45,6 +45,8 @@ public class AboutResponseDto {
     // ✅ Why CineChord - sadəcə media
     private String whyMediaUrl;
     private String whyMediaType;
+    private String whyTitle;
+    private String whyTitleAz;
 
     // ✅ Team Members
     private List<TeamMemberResponseDto> teamMembers;
