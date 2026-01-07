@@ -16,43 +16,51 @@ import java.util.List;
 @Table(name = "about_page")
 public class About extends BaseEntity {
 
-    private String mainTitle; // İngilizce
-    private String mainTitleAz; // Azerbaycan ← YENİ
+    private String mainTitle;
+    private String mainTitleAz;
 
-    private String subTitle; // İngilizce
-    private String subTitleAz; // Azerbaycan ← YENİ
-
-    @Column(columnDefinition = "TEXT")
-    private String whoWeAreText; // İngilizce
+    private String subTitle;
+    private String subTitleAz;
 
     @Column(columnDefinition = "TEXT")
-    private String whoWeAreTextAz; // Azerbaycan ← YENİ
+    private String whoWeAreText;
 
     @Column(columnDefinition = "TEXT")
-    private String ourMissionText; // İngilizce
+    private String whoWeAreTextAz;
 
     @Column(columnDefinition = "TEXT")
-    private String ourMissionTextAz; // Azerbaycan ← YENİ
+    private String ourMissionText;
 
     @Column(columnDefinition = "TEXT")
-    private String ourApproachText; // İngilizce
+    private String ourMissionTextAz;
 
     @Column(columnDefinition = "TEXT")
-    private String ourApproachTextAz; // Azerbaycan ← YENİ
+    private String ourApproachText;
 
-    private String address; // İngilizce
-    private String addressAz; // Azerbaycan ← YENİ
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachTextAz;
+
+    private String address;
+    private String addressAz;
     private String videoUrl;
     private String email;
     private String phone;
+
+    // ✅ WHY CINECHORD FIELD-LƏRİ
     private String whyMediaUrl;
     private String whyMediaType; // "video" or "image"
     private String whyTitle;
     private String whyTitleAz;
 
-    @OneToMany( mappedBy = "about", cascade = CascadeType.ALL)
+    @Column(columnDefinition = "TEXT")
+    private String whyDescription;
+
+    @Column(columnDefinition = "TEXT")
+    private String whyDescriptionAz;
+
+    @OneToMany(mappedBy = "about", cascade = CascadeType.ALL)
     @OrderBy("displayOrder ASC")
+    @Builder.Default
     private List<TeamMember> teamMembers = new ArrayList<>();
-
-
 }
+

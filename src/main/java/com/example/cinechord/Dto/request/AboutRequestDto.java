@@ -38,11 +38,15 @@ public class AboutRequestDto {
     private String addressAz;
     private String email;
     private String phone;
+
+    // ✅ WHY CINECHORD FIELD-LƏRİ
     private String whyTitle;
     private String whyTitleAz;
 
-    // ✅ Why media type (admin paneldən seçəcək)
-    private String whyMediaType; // "video" or "image"
+    @Column(columnDefinition = "TEXT")
+    private String whyDescription;
+    @Column(columnDefinition = "TEXT")
+    private String whyDescriptionAz;
 
-
+    private String whyMediaType;
 }
