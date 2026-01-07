@@ -43,7 +43,7 @@ public class AdminAboutController {
     @PostMapping("/why-media")
     public ResponseEntity<AboutResponseDto> updateWhyMedia(
             @RequestParam("whyMediaFile")  MultipartFile whyMediaFile,
-            @RequestParam("WhyMediaType") String whyMediaType
+            @RequestParam("whyMediaType") String whyMediaType
     ){
         return ResponseEntity.ok(aboutService.updateWhyMedia(whyMediaFile, whyMediaType));
     }
