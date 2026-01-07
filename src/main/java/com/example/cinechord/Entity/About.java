@@ -3,7 +3,6 @@ package com.example.cinechord.Entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.core.annotation.Order;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,10 +23,22 @@ public class About extends BaseEntity {
     private String subTitleAz;
 
     @Column(columnDefinition = "TEXT")
+    private String whoWeAreText;
+
+    @Column(columnDefinition = "TEXT")
+    private String whoWeAreTextAz;
+
+    @Column(columnDefinition = "TEXT")
     private String ourMissionText;
 
     @Column(columnDefinition = "TEXT")
     private String ourMissionTextAz;
+
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachText;
+
+    @Column(columnDefinition = "TEXT")
+    private String ourApproachTextAz;
 
     private String address;
     private String addressAz;
