@@ -47,6 +47,8 @@ public class AboutResponseDto {
     private String whyMediaType;
     private String whyTitle;
     private String whyTitleAz;
+    private String whyDescription;
+    private String whyDescriptionAz;
 
     // ✅ Team Members
     private List<TeamMemberResponseDto> teamMembers;
