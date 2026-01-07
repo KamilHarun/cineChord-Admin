@@ -47,6 +47,6 @@ public class AboutRequestDto {
     private String whyDescription;
     @Column(columnDefinition = "TEXT")
     private String whyDescriptionAz;
-
+    private MultipartFile whyMediaFile;
     private String whyMediaType;
 }
