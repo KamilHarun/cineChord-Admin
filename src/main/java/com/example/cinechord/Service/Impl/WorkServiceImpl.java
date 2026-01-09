@@ -32,14 +32,12 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
-        // Works Grid səhifəsi üçün (Aktiv və Qalereyada görünən)
         return workRepository.findByActiveTrueAndShowInGalleryTrue(pageable)
                 .map(workMapper::toDto);
     }
 
     @Override
     public Page<WorkResponseDto> getArchiveWorks(Pageable pageable) {
-        // Arxiv səhifəsi üçün (Sadəcə aktiv olanlar)
         return workRepository.findAllByActiveTrue(pageable)
                 .map(workMapper::toDto);
     }
@@ -52,15 +50,10 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-        // HƏLL OLUNMUŞ DÜZƏLİŞ: findAllByActiveTrue yerinə findAllByIsActiveTrue istifadə edilir
-        // Bu, Work Entity-dəki 'isActive' sahəsinə müraciəti düzəldir.
-        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
-
-        page.getContent();
+        Page<Work> page = workRepository.findAllByActiveTrue(pageable); // Və ya findAll(pageable)
         List<WorkResponseDto> safeContent = page.getContent()
                 .stream()
                 .map(workMapper::toDto).toList();
-
         return new PageImpl<>(safeContent, pageable, page.getTotalElements());
     }
 
@@ -71,22 +64,19 @@ public class WorkServiceImpl implements WorkService {
         return workMapper.toDto(work);
     }
 
-
-
     @Override
     @Transactional
     public WorkResponseDto createWork(WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
         // 1. DTO -> Entity
         Work work = workMapper.toEntity(request);
 
-        // Default dəyərləri təyin edirik (əgər mapper etməyibsə)
         work.setActive(true);
         work.setShowInGallery(true);
 
-        // 2. Faylları yüklə
-        handleFiles(work, imageFile, previewVideoFile);
+        // 2. Faylları yüklə (Əsas video DTO-nun içindən gəlir)
+        handleFiles(work, request.getVideoFile(), imageFile, previewVideoFile);
 
-        // 3. Yadda saxla və DTO qaytar
+        // 3. Yadda saxla
         Work savedWork = workRepository.save(work);
         return workMapper.toDto(savedWork);
     }
@@ -100,8 +90,8 @@ public class WorkServiceImpl implements WorkService {
         // 1. Sahələri yenilə
         workMapper.updateEntityFromRequest(request, work);
 
-        // 2. Yeni fayl gəlibsə, yüklə və köhnəsini əvəz et
-        handleFiles(work, imageFile, previewVideoFile);
+        // 2. Faylları yüklə
+        handleFiles(work, request.getVideoFile(), imageFile, previewVideoFile);
 
         Work updatedWork = workRepository.save(work);
         return workMapper.toDto(updatedWork);
@@ -113,30 +103,42 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        work.setActive(false); // Soft Delete - Qeyri-aktiv
+        work.setActive(false);
         Work savedWork = workRepository.save(work);
-
         return workMapper.toDto(savedWork);
     }
 
-    private void handleFiles(Work work, MultipartFile image, MultipartFile video) {
+    // YENİLƏNMİŞ HANDLE FILES METODU
+    private void handleFiles(Work work, MultipartFile mainVideo, MultipartFile image, MultipartFile previewVideo) {
+
+        // 1. Thumbnail (Şəkil) yüklənməsi
         if (image != null && !image.isEmpty()) {
             String path = cloudinaryService.uploadFile(image);
             work.setThumbnailUrl(path);
         }
 
-        if (video != null && !video.isEmpty()) {
-            String path = cloudinaryService.uploadFile(video);
-            work.setPreviewVideoUrl(path);
+        // 2. Əsas Video (Main Video) yüklənməsi
+        if (mainVideo != null && !mainVideo.isEmpty()) {
+            String path = cloudinaryService.uploadFile(mainVideo);
+            work.setVideoUrl(path);
 
-            if (work.getVideoUrl() == null || work.getVideoUrl().isEmpty()) {
-                work.setVideoUrl(path);
-            }
-
-            // BU SƏTRİ ƏLAVƏ ET:
+            // Əgər Thumbnail yoxdursa, videodan avtomatik jpg linki düzəlt
             if (work.getThumbnailUrl() == null || work.getThumbnailUrl().isEmpty()) {
-                work.setThumbnailUrl(path.replace(".mp4", ".jpg"));
+                work.setThumbnailUrl(path.replace(".mp4", ".jpg").replace(".mov", ".jpg"));
             }
         }
+
+        // 3. Preview Video yüklənməsi
+        if (previewVideo != null && !previewVideo.isEmpty()) {
+            String path = cloudinaryService.uploadFile(previewVideo);
+            work.setPreviewVideoUrl(path);
+        }
+
+        // 4. Əgər Preview Video yüklənməyibsə, amma Əsas Video varsa, Preview yerinə Əsas videonu yaz
+        // (Bu, 'works.js' üçün vacibdir, çünki o hər iki sahəyə baxır)
+        if ((work.getPreviewVideoUrl() == null || work.getPreviewVideoUrl().isEmpty())
+                && work.getVideoUrl() != null && !work.getVideoUrl().isEmpty()) {
+            work.setPreviewVideoUrl(work.getVideoUrl());
+        }
     }
-    }
+}
