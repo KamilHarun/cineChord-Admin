@@ -22,9 +22,7 @@ public class Service extends BaseEntity {
     @Column(name = "title_az")
     private String titleAz;
 
-    // ======================
     // DESCRIPTIONS
-    // ======================
 
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -32,15 +30,11 @@ public class Service extends BaseEntity {
     @Column(name = "description_az", columnDefinition = "TEXT")
     private String descriptionAz;
 
-    // ======================
     // VIDEO
-    // ======================
 
     private String videoUrl;
 
-    // ======================
     // BULLET POINTS
-    // ======================
 
     @Convert(converter = StringListConverter.class)
     @Column(name = "bullet_points", columnDefinition = "TEXT")
@@ -52,9 +46,7 @@ public class Service extends BaseEntity {
     @Builder.Default
     private List<String> bulletPointsAz = new ArrayList<>();
 
-    // ======================
     // PROCESS STEPS
-    // ======================
 
     @Convert(converter = StringListConverter.class)
     @Column(name = "process_steps", columnDefinition = "TEXT")

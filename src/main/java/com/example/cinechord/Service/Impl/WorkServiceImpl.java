@@ -120,24 +120,23 @@ public class WorkServiceImpl implements WorkService {
     }
 
     private void handleFiles(Work work, MultipartFile image, MultipartFile video) {
-        // Şəkil yüklənməsi
         if (image != null && !image.isEmpty()) {
             String path = cloudinaryService.uploadFile(image);
             work.setThumbnailUrl(path);
         }
 
-        // Video yüklənməsi
         if (video != null && !video.isEmpty()) {
             String path = cloudinaryService.uploadFile(video);
-
-            // 1. Preview videosu kimi təyin et
             work.setPreviewVideoUrl(path);
 
-            // 2. ƏLAVƏ: Əgər əsas video URL boşdursa, onu da bu video ilə doldur.
-            // (Çünki admin paneldən adətən tək bir video faylı gəlir)
             if (work.getVideoUrl() == null || work.getVideoUrl().isEmpty()) {
                 work.setVideoUrl(path);
             }
+
+            // BU SƏTRİ ƏLAVƏ ET:
+            if (work.getThumbnailUrl() == null || work.getThumbnailUrl().isEmpty()) {
+                work.setThumbnailUrl(path.replace(".mp4", ".jpg"));
+            }
         }
     }
-}
+    }

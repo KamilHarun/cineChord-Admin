@@ -16,25 +16,21 @@ public class WorkResponseDto {
 
     private Long id;
     private String title;
-    private WorkType category;
+    private String slug;
     private String clientName;
+    private WorkType category;
     private String description;
 
-    // Media linkləri (Frontend bunları src="..." içində işlədəcək)
     private String videoUrl;
-    private String thumbnailMapUrl;
+    private String thumbnailUrl;
     private String previewVideoUrl;
 
-    // Archive üçün lazım olanlar
     private String location;
     private String agency;
     private String productionYear;
-
+    private Integer sortOrder;
     private boolean featured;
     private boolean active;
-    private Integer sortOrder;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
 }
 

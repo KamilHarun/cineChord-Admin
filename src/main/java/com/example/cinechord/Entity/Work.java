@@ -17,32 +17,25 @@ import java.time.LocalDateTime;
 public class Work extends BaseEntity {
 
     // --- ƏSAS MƏLUMATLAR ---
-    @Column(nullable = false)
     private String title;
-
-    @Column(unique = true)
-    private String slug; // URL üçün: "abb-tam-genc" (SEO)
-
-    private String clientName; // Məs: "ABB", "Bakcell"
+    private String slug;
+    private String clientName;
 
     @Enumerated(EnumType.STRING)
-    private WorkType category; // FILM, COMMERCIAL, CLIP
+    private WorkType category;
 
     @Column(columnDefinition = "TEXT")
-    private String description; // İş haqqında qısa məlumat
+    private String description;
 
-    // --- MEDIA (Linklər) ---
-    private String videoUrl;
-    private String previewVideoUrl; // Works səhifəsində hover edəndə oynayan qısa video
-    private String thumbnailUrl;     // Videonun şəkli (Poster)
+    // Media linkləri - Bunlar Cloudinary-dən gələn linklər olacaq
+    private String videoUrl;         // Əsas video
+    private String thumbnailUrl;     // Videonun ilk kadrı (.jpg)
+    private String previewVideoUrl;  // Hover preview üçün (opsional)
 
-    // --- ARCHIVE ÜÇÜN DETALLAR ---
-    private String location;       // Məs: "Baku", "Global"
-    private String agency;         // Məs: "INDEPENDENT"
-    private String productionYear; // Məs: "2024"
-
-    // --- İDARƏETMƏ ---
-    private Integer sortOrder; // 1, 2, 3... (Sıralama)
+    private String location;
+    private String agency;
+    private String productionYear;
+    private Integer sortOrder;
 
     @Builder.Default
     @Column(name = "is_featured")
