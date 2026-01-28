@@ -75,8 +75,6 @@ public class WorkServiceImpl implements WorkService {
         work.setActive(true);
         work.setShowInGallery(true);
 
-        // 2. Faylları idarə et
-        // DİQQƏT: Artıq MultipartFile mainVideo ötürmürük, çünki link 'work' obyektinin içindədir
         handleFiles(work, imageFile, previewVideoFile);
 
         Work savedWork = workRepository.save(work);
