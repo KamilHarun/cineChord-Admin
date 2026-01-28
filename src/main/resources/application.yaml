@@ -68,6 +68,7 @@ application:
     secret-key: ${R2_SECRET_KEY}
     endpoint: ${R2_ENDPOINT}
     bucket-name: ${R2_BUCKET_NAME}
+    public-url: ${R2_PUBLIC_URL}
 
 
 springdoc:
