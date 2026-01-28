@@ -63,6 +63,11 @@ application:
       password: ${DEFAULT_ADMIN_PASSWORD:cinechordadmin}
       email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
 
+  r2:
+    access-key: ${R2_ACCESS_KEY}
+    secret-key: ${R2_SECRET_KEY}
+    endpoint: ${R2_ENDPOINT}
+    bucket-name: ${R2_BUCKET_NAME}
 
 
 springdoc:
