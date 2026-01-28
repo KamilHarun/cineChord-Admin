@@ -13,7 +13,6 @@ import java.net.URI;
 
 @Configuration
 public class R2Config {
-
     @Value("${R2_ACCESS_KEY}") private String accessKey;
     @Value("${R2_SECRET_KEY}") private String secretKey;
     @Value("${R2_ENDPOINT}") private String endpoint;
@@ -21,9 +20,9 @@ public class R2Config {
     @Bean
     public S3Presigner s3Presigner() {
         return S3Presigner.builder()
-                .endpointOverride(URI.create(endpoint))
+                .endpointOverride(URI.create(endpoint.trim()))
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(accessKey, secretKey)))
+                        AwsBasicCredentials.create(accessKey.trim(), secretKey.trim())))
                 .region(Region.US_EAST_1)
                 .build();
     }
@@ -31,11 +30,10 @@ public class R2Config {
     @Bean
     public S3Client s3Client() {
         return S3Client.builder()
-                .endpointOverride(URI.create(endpoint))
+                .endpointOverride(URI.create(endpoint.trim()))
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(accessKey, secretKey)))
+                        AwsBasicCredentials.create(accessKey.trim(), secretKey.trim())))
                 .region(Region.US_EAST_1)
                 .build();
     }
 }
-
