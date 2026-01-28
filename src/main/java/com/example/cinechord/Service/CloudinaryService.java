@@ -32,18 +32,18 @@ public class CloudinaryService {
     }
 
     // ✅ VİDEO YÜKLƏMƏ (XÜSUSİ)
-//    public Map uploadVideo(MultipartFile file) throws IOException {
-//        if (file == null || file.isEmpty()) throw new IllegalArgumentException("Video boşdur");
-//
-//        Map uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap(
-//                "resource_type", "video", // ✅ Video olduğu dəqiqləşdirilir
-//                "folder", "cinechord/videos",
-//                "secure", true // ✅ HTTPS link qaytarır
-//        ));
-//
-//        log.info("Video yükləndi: {}", uploadResult.get("secure_url"));
-//        return uploadResult;
-//    }
+    public Map uploadVideo(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) throw new IllegalArgumentException("Video boşdur");
+
+        Map uploadResult = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap(
+                "resource_type", "video", // ✅ Video olduğu dəqiqləşdirilir
+                "folder", "cinechord/videos",
+                "secure", true // ✅ HTTPS link qaytarır
+        ));
+
+        log.info("Video yükləndi: {}", uploadResult.get("secure_url"));
+        return uploadResult;
+    }
 
     // ✅ ŞƏKİL YÜKLƏMƏ
     public Map uploadImage(MultipartFile file) throws IOException {

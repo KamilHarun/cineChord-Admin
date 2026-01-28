@@ -17,21 +17,16 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 public class R2Service {
-
-    private final S3Presigner resigned;
-
     @Value("${R2_BUCKET_NAME}")
     private String bucketName;
 
     @Value("${R2_PUBLIC_URL}")
     private String publicUrl;
 
-    private final S3Presigner s3Presigner;
+    private final S3Presigner s3Presigner; // Yalnız bir dənə saxla
     private final S3Client s3Client;
 
-    // ✅ VİDEO YÜKLƏMƏK ÜÇÜN LİNK YARATMA (Presigned URL)
     public String generateUploadUrl(String fileName, String contentType) {
-        // Unikal ad yaratmaq vacibdir, yoxsa eyni adlı fayllar bir-birini silər
         String uniqueFileName = UUID.randomUUID() + "_" + fileName;
 
         PutObjectRequest objectRequest = PutObjectRequest.builder()
@@ -48,18 +43,11 @@ public class R2Service {
         return s3Presigner.presignPutObject(presignRequest).url().toString();
     }
 
-    // ✅ VİDEO SİLMƏ FUNKSİYASI
     public void deleteVideo(String fileUrl) {
+        if (fileUrl == null || !fileUrl.contains("r2.dev")) return; // R2 deyilsə toxunma
         try {
-            // URL-dən key-i tapırıq (məs: videos/ad.mp4)
             String key = fileUrl.replace(publicUrl + "/", "");
-
-            DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(key)
-                    .build();
-
-            s3Client.deleteObject(deleteObjectRequest);
+            s3Client.deleteObject(DeleteObjectRequest.builder().bucket(bucketName).key(key).build());
             log.info("R2-dən video silindi: {}", key);
         } catch (Exception e) {
             log.error("R2 silinmə xətası: {}", e.getMessage());

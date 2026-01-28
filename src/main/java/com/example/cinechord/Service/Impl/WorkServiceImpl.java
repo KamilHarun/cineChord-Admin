@@ -7,6 +7,7 @@ import com.example.cinechord.Entity.Work;
 import com.example.cinechord.Exception.WorkNotFoundException;
 import com.example.cinechord.Repository.WorkRepository;
 import com.example.cinechord.Service.CloudinaryService;
+import com.example.cinechord.Service.R2Service;
 import com.example.cinechord.Service.WorkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class WorkServiceImpl implements WorkService {
     private final WorkRepository workRepository;
     private final WorkMapper workMapper;
     private final CloudinaryService cloudinaryService;
+    private final R2Service r2Service;
 
     @Override
     public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
@@ -67,16 +69,16 @@ public class WorkServiceImpl implements WorkService {
     @Override
     @Transactional
     public WorkResponseDto createWork(WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
-        // 1. DTO -> Entity
+        // 1. DTO -> Entity (Burada request.getVideoUrl() artıq R2-dən gələn linki ehtiva etməlidir)
         Work work = workMapper.toEntity(request);
 
         work.setActive(true);
         work.setShowInGallery(true);
 
-        // 2. Faylları yüklə (Əsas video DTO-nun içindən gəlir)
-        handleFiles(work, request.getVideoFile(), imageFile, previewVideoFile);
+        // 2. Faylları idarə et
+        // DİQQƏT: Artıq MultipartFile mainVideo ötürmürük, çünki link 'work' obyektinin içindədir
+        handleFiles(work, imageFile, previewVideoFile);
 
-        // 3. Yadda saxla
         Work savedWork = workRepository.save(work);
         return workMapper.toDto(savedWork);
     }
@@ -87,11 +89,19 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
+        // Köhnə video linkini saxlayırıq (əgər dəyişibsə silmək üçün)
+        String oldVideoUrl = work.getVideoUrl();
+
         // 1. Sahələri yenilə
         workMapper.updateEntityFromRequest(request, work);
 
-        // 2. Faylları yüklə
-        handleFiles(work, request.getVideoFile(), imageFile, previewVideoFile);
+        // 2. Əgər yeni R2 linki gəlibsə və köhnə fərqlidirsə, köhnəni R2-dən sil
+        if (request.getVideoUrl() != null && !request.getVideoUrl().equals(oldVideoUrl)) {
+            r2Service.deleteVideo(oldVideoUrl);
+        }
+
+        // 3. Şəkil və Preview yüklənməsi
+        handleFiles(work, imageFile, previewVideoFile);
 
         Work updatedWork = workRepository.save(work);
         return workMapper.toDto(updatedWork);
@@ -103,42 +113,39 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
+        // Real silmə etmək istəyirsənsə R2-dən də silməlisən:
+        // r2Service.deleteVideo(work.getVideoUrl());
+
         work.setActive(false);
-        Work savedWork = workRepository.save(work);
-        return workMapper.toDto(savedWork);
+        return workMapper.toDto(workRepository.save(work));
     }
 
-    // YENİLƏNMİŞ HANDLE FILES METODU
-    private void handleFiles(Work work, MultipartFile mainVideo, MultipartFile image, MultipartFile previewVideo) {
+    // YENİLƏNMİŞ HANDLE FILES (Yalnız Cloudinary üçün)
+    private void handleFiles(Work work, MultipartFile image, MultipartFile previewVideo) {
 
-        // 1. Thumbnail (Şəkil) yüklənməsi
+        // 1. Thumbnail (Şəkil) - Cloudinary-ə
         if (image != null && !image.isEmpty()) {
+            // Köhnə şəkli sil
+            if (work.getThumbnailUrl() != null) cloudinaryService.deleteFile(work.getThumbnailUrl());
+
             String path = cloudinaryService.uploadFile(image);
             work.setThumbnailUrl(path);
         }
 
-        // 2. Əsas Video (Main Video) yüklənməsi
-        if (mainVideo != null && !mainVideo.isEmpty()) {
-            String path = cloudinaryService.uploadFile(mainVideo);
-            work.setVideoUrl(path);
-
-            // Əgər Thumbnail yoxdursa, videodan avtomatik jpg linki düzəlt
-            if (work.getThumbnailUrl() == null || work.getThumbnailUrl().isEmpty()) {
-                work.setThumbnailUrl(path.replace(".mp4", ".jpg").replace(".mov", ".jpg"));
-            }
-        }
-
-        // 3. Preview Video yüklənməsi
+        // 2. Preview Video (Kiçik ölçülü) - Cloudinary-ə
         if (previewVideo != null && !previewVideo.isEmpty()) {
+            // Köhnə preview-nu sil
+            if (work.getPreviewVideoUrl() != null) cloudinaryService.deleteFile(work.getPreviewVideoUrl());
+
             String path = cloudinaryService.uploadFile(previewVideo);
             work.setPreviewVideoUrl(path);
         }
 
-        // 4. Əgər Preview Video yüklənməyibsə, amma Əsas Video varsa, Preview yerinə Əsas videonu yaz
-        // (Bu, 'works.js' üçün vacibdir, çünki o hər iki sahəyə baxır)
-        if ((work.getPreviewVideoUrl() == null || work.getPreviewVideoUrl().isEmpty())
-                && work.getVideoUrl() != null && !work.getVideoUrl().isEmpty()) {
-            work.setPreviewVideoUrl(work.getVideoUrl());
+        // 3. Əgər Thumbnail hələ də yoxdursa və R2 videosu varsa, videodan JPG hazırlamağa çalış
+        if ((work.getThumbnailUrl() == null || work.getThumbnailUrl().isEmpty())
+                && work.getVideoUrl() != null && work.getVideoUrl().contains("cloudinary")) {
+            // Bu yalnız Cloudinary-də olan videolar üçün işləyir
+            work.setThumbnailUrl(work.getVideoUrl().replace(".mp4", ".jpg").replace(".mov", ".jpg"));
         }
     }
 }
