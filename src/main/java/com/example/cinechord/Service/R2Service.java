@@ -11,6 +11,8 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -26,7 +28,7 @@ public class R2Service {
     private final S3Presigner s3Presigner; // Yalnız bir dənə saxla
     private final S3Client s3Client;
 
-    public String generateUploadUrl(String fileName, String contentType) {
+    public Map<String, String> generateUploadUrl(String fileName, String contentType) {
         String uniqueFileName = UUID.randomUUID() + "_" + fileName;
 
         PutObjectRequest objectRequest = PutObjectRequest.builder()
@@ -40,7 +42,13 @@ public class R2Service {
                 .putObjectRequest(objectRequest)
                 .build();
 
-        return s3Presigner.presignPutObject(presignRequest).url().toString();
+        String url = s3Presigner.presignPutObject(presignRequest).url().toString();
+
+        // Frontend-in (works.js) ehtiyacı olan JSON-u hazırlayırıq
+        Map<String, String> result = new HashMap<>();
+        result.put("uploadUrl", url);
+        result.put("fileKey", uniqueFileName);
+        return result;
     }
 
     public void deleteVideo(String fileUrl) {
