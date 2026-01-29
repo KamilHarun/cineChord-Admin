@@ -73,7 +73,7 @@ public class WorkServiceImpl implements WorkService {
             MultipartFile imageFile,
             MultipartFile previewVideoFile
     ) {
-        // ⚠️ BURADA R2 upload YOXDUR
+        //  BURADA R2 upload YOXDUR
         Work work = workMapper.toEntity(request);
 
         work.setActive(true);

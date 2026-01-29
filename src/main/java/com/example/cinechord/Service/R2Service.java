@@ -29,7 +29,7 @@ public class R2Service {
     private final S3Client s3Client;
 
 
-    public Map<String, String> generateUploadUrl(String fileName) {
+    public Map<String, String> generateUploadUrl(String fileName , String contentType) {
 
         String uniqueFileName = UUID.randomUUID() + "_" + fileName;
         String key = "videos/" + uniqueFileName;
