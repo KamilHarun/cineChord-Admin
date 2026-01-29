@@ -28,25 +28,29 @@ public class R2Service {
     private final S3Presigner s3Presigner; // Yalnız bir dənə saxla
     private final S3Client s3Client;
 
-    public Map<String, String> generateUploadUrl(String fileName, String contentType) {
+
+    public Map<String, String> generateUploadUrl(String fileName) {
+
         String uniqueFileName = UUID.randomUUID() + "_" + fileName;
+        String key = "videos/" + uniqueFileName;
 
         PutObjectRequest objectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
-                .key("videos/" + uniqueFileName)
-                .contentType(contentType)
-                .build();
+                .key(key)
+                .build(); // ⚠️ contentType YOXDUR
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(30))
                 .putObjectRequest(objectRequest)
                 .build();
 
-        String url = s3Presigner.presignPutObject(presignRequest).url().toString();
+        String uploadUrl = s3Presigner
+                .presignPutObject(presignRequest)
+                .url()
+                .toString();
 
-        // Frontend-in (works.js) ehtiyacı olan JSON-u hazırlayırıq
         Map<String, String> result = new HashMap<>();
-        result.put("uploadUrl", url);
+        result.put("uploadUrl", uploadUrl);
         result.put("fileKey", uniqueFileName);
         return result;
     }

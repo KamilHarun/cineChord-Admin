@@ -16,9 +16,7 @@ public class VideoController {
     private final R2Service r2Service;
 
     @PostMapping("/get-upload-url")
-    public ResponseEntity<?> getUploadUrl(@RequestParam String fileName, @RequestParam String contentType) {
-        var response = r2Service.generateUploadUrl(fileName, contentType);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<?> getUploadUrl(@RequestParam String fileName) {
+        return ResponseEntity.ok(r2Service.generateUploadUrl(fileName));
     }
-
 }
