@@ -68,17 +68,21 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     @Transactional
-    public WorkResponseDto createWork(WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
-        // 1. DTO -> Entity (Burada request.getVideoUrl() artıq R2-dən gələn linki ehtiva etməlidir)
+    public WorkResponseDto createWork(
+            WorkRequestDto request,
+            MultipartFile imageFile,
+            MultipartFile previewVideoFile
+    ) {
+        // ⚠️ BURADA R2 upload YOXDUR
         Work work = workMapper.toEntity(request);
 
         work.setActive(true);
         work.setShowInGallery(true);
 
+        // YALNIZ Cloudinary (image + preview)
         handleFiles(work, imageFile, previewVideoFile);
 
-        Work savedWork = workRepository.save(work);
-        return workMapper.toDto(savedWork);
+        return workMapper.toDto(workRepository.save(work));
     }
 
     @Override
@@ -94,7 +98,11 @@ public class WorkServiceImpl implements WorkService {
         workMapper.updateEntityFromRequest(request, work);
 
         // 2. Əgər yeni R2 linki gəlibsə və köhnə fərqlidirsə, köhnəni R2-dən sil
-        if (request.getVideoUrl() != null && !request.getVideoUrl().equals(oldVideoUrl)) {
+        if (oldVideoUrl != null
+                && request.getVideoUrl() != null
+                && !oldVideoUrl.equals(request.getVideoUrl())
+                && oldVideoUrl.contains("r2")) {
+
             r2Service.deleteVideo(oldVideoUrl);
         }
 
