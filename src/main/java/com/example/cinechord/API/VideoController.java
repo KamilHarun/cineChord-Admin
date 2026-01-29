@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/r2/**")
+@RequestMapping("/api/r2/")
 @RequiredArgsConstructor
 public class VideoController {
 
