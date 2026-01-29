@@ -37,7 +37,8 @@ public class R2Service {
         PutObjectRequest objectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
-                .build(); // ⚠️ contentType YOXDUR
+                .contentType(contentType)
+                .build(); //
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(30))
