@@ -66,6 +66,7 @@ public class SecurityConfig {
                                 "/admin.css",
                                 "/admin.html",
                                 "/admin.js",
+                                "/api/r2/**",
                                 "/favicon.ico"
                         ).permitAll()                        .requestMatchers(HttpMethod.GET, "/api/archive/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/feature/**").permitAll()
