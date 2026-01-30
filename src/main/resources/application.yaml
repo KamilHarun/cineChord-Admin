@@ -64,11 +64,11 @@ application:
       email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
 
   r2:
-    access-key: ${R2_ACCESS_KEY}
-    secret-key: ${R2_SECRET_KEY}
-    endpoint: ${R2_ENDPOINT}
-    bucket-name: ${R2_BUCKET_NAME}
-    public-url: ${R2_PUBLIC_URL}
+    access-key: ${R2_ACCESS_KEY:f09ca6c3d0396ffb23eb9152194b6b42}
+    secret-key: ${R2_SECRET_KEY:12d333b9ea2f71262db4508b93144461001731d8f366029b33a8bd80c30feb78}
+    endpoint: ${R2_ENDPOINT:https://fdc02267aaec27dc221dac45a243d2e9.r2.cloudflarestorage.com}
+    bucket-name: ${R2_BUCKET_NAME:}
+    public-url: ${R2_PUBLIC_URL:https://pub-0ed548450bc549689ffc7fc01f88afae.r2.dev}
 
 
 springdoc:
