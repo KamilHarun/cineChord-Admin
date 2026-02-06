@@ -14,6 +14,7 @@ import com.example.cinechord.Repository.AboutRepository;
 import com.example.cinechord.Repository.TeamMemberRepository;
 import com.example.cinechord.Service.AboutService;
 import com.example.cinechord.Service.CloudinaryService;
+import com.example.cinechord.Service.R2Service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ public class AboutServiceImpl implements AboutService {
     private final AboutMapper aboutMapper;
     private final CloudinaryService cloudinaryService;
     private final TeamMemberRepository teamMemberRepository;
+    private final R2Service r2Service;
 
     @Override
     @Transactional // Verilənlər bazası bağlantısını açıq saxlayır
@@ -53,33 +55,55 @@ public class AboutServiceImpl implements AboutService {
     @Override
     @Transactional
     public AboutResponseDto updateAboutPage(AboutRequestDto request, MultipartFile videoFile) {
-        // 1. findById(1L) əvəzinə yenə ilk tapılanı götürürük
+        // 1. Mövcud About datasını tapırıq
         About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseGet(() -> {
                     About newAbout = new About();
-                    // Lazım gələrsə burada default dəyərlər set et
                     return aboutRepository.save(newAbout);
                 });
 
-        // 2. Mətn Məlumatlarının Yenilənməsi
+        // Köhnə R2 linkini yadda saxlayırıq (əgər yenisi ilə əvəz olunsa, köhnəni R2-dən silmək üçün)
+        String oldWhyMediaUrl = about.getWhyMediaUrl();
+
+        // 2. Mətn Məlumatlarının və Hazır Linklərin Yenilənməsi
+        // Mapper request-dəki whyMediaUrl və whyMediaType sahələrini entity-yə köçürür
         aboutMapper.updateEntityFromDto(request, about);
 
-        // 3. Fayl Məntiqinin İdarə Edilməsi
-        if (videoFile != null && !videoFile.isEmpty()) {
+        // 3. Əlavə Yoxlanış: Əgər Mapper bəzi sahələri ötürürsə, əllə set edirik
+        if (request.getWhyMediaUrl() != null) {
+            about.setWhyMediaUrl(request.getWhyMediaUrl());
+        }
+        if (request.getWhyMediaType() != null) {
+            about.setWhyMediaType(request.getWhyMediaType());
+        }
+
+        // 4. R2 Təmizləmə: Əgər yeni link gəlibsə və köhnə R2 linkidirsə, köhnəni R2-dən sil
+        if (oldWhyMediaUrl != null
+                && request.getWhyMediaUrl() != null
+                && !oldWhyMediaUrl.equals(request.getWhyMediaUrl())
+                && oldWhyMediaUrl.contains("r2.dev")) {
+
             try {
-                // Yeni faylı Cloudinary-ə yüklə
-                String newVideoUrl = cloudinaryService.uploadFile(videoFile);
-
-                // Sadəcə yeni URL-i set edirik. Köhnə URL avtomatik əvəz olunur.
-                about.setVideoUrl(newVideoUrl);
-
+                r2Service.deleteVideo(oldWhyMediaUrl);
             } catch (Exception e) {
-                throw new RuntimeException("Video faylını saxlamaqda xəta: " + e.getMessage(), e);
+                log.error("Köhnə R2 mediası silinərkən xəta: {}", e.getMessage());
             }
         }
 
-        // 4. Bazada saxla və DTO-ya çevir
+        // 5. Hero Video (Cloudinary) Məntiqi - Əgər hələ də fayl göndərilirsə
+        if (videoFile != null && !videoFile.isEmpty()) {
+            try {
+                String newVideoUrl = cloudinaryService.uploadFile(videoFile);
+                about.setVideoUrl(newVideoUrl);
+            } catch (Exception e) {
+                throw new RuntimeException("Cloudinary-yə yükləmədə xəta: " + e.getMessage(), e);
+            }
+        }
+
+        // 6. Bazada saxla və DTO-ya çevir
         About updatedAbout = aboutRepository.save(about);
+
+        log.info("About səhifəsi yeniləndi. R2 URL: {}", updatedAbout.getWhyMediaUrl());
 
         return aboutMapper.toAboutResponseDto(updatedAbout);
     }

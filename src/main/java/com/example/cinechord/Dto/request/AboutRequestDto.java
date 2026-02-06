@@ -49,4 +49,6 @@ public class AboutRequestDto {
     private String whyDescriptionAz;
     private MultipartFile whyMediaFile;
     private String whyMediaType;
+    private String whyMediaUrl;
+    private String videoUrl;
 }
