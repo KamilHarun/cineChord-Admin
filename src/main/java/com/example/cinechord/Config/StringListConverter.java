@@ -25,6 +25,6 @@ public class StringListConverter implements AttributeConverter<List<String>, Str
         if (dbData == null || dbData.isBlank()) {
             return new ArrayList<>();
         }
-        return Arrays.asList(dbData.split("\\Q" + SEPARATOR + "\\E"));
+        return new ArrayList<>(Arrays.asList(dbData.split("\\Q" + SEPARATOR + "\\E")));
     }
 }
