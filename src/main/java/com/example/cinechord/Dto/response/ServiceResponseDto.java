@@ -14,6 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ServiceResponseDto {
 
+    private Long id;
     private String title;
     private String titleAz;
 

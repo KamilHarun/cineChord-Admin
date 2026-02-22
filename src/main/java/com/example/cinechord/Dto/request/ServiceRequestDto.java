@@ -14,6 +14,7 @@ import java.util.List;
 @Builder
 public class ServiceRequestDto {
 
+    private Long id;
     private String title;
     private String titleAz;
 
