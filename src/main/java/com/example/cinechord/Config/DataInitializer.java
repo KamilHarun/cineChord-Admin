@@ -32,7 +32,6 @@ public class DataInitializer implements CommandLineRunner {
             admin.setEmail(adminEmail);
             admin.setRole("ROLE_ADMIN");
 
-            // ƏN VACİB HİSSƏ: Şifrəni BCrypt ilə kodlayırıq
             admin.setPassword(passwordEncoder.encode(adminPassword));
 
             userRepository.save(admin);

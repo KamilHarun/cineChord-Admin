@@ -98,7 +98,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(
                 "https://cinechord.az",
                 "https://www.cinechord.az",                // www versiyası
-                "https://cinechord.netlify.app",           // Netlify
+                "https://cinechord.vercell.app",           // Netlify
                 "https://cinechord-admin-production.up.railway.app", // Backend özü
                 "http://localhost:3000",
                 "http://localhost:5500",
