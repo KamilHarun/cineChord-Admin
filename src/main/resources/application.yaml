@@ -39,7 +39,7 @@ spring:
 
 brevo:
   api:
-    key: ${BREVO_API_KEY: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}
+    key: ${BREVO_API_KEY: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}
   sender:
     name: ${BREVO_SENDER_NAME:CineChord}
     email: ${BREVO_SENDER_EMAIL:info@cinechord.az}   # <--- Bura yeni biznes mailini yazırsan
