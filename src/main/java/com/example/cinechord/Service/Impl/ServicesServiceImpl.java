@@ -24,7 +24,6 @@ public class ServicesServiceImpl implements ServicesService {
 
     private final ServiceRepository serviceRepository;
     private final ServiceMapper serviceMapper;
-    private final CloudinaryService cloudinaryService;
 
     @Override
     public List<ServiceResponseDto> getAllService(String lang) {
@@ -45,7 +44,6 @@ public class ServicesServiceImpl implements ServicesService {
         return services.stream()
                 .map(serviceMapper::toDto)
                 .toList();
-
     }
 
     @Override
@@ -54,38 +52,19 @@ public class ServicesServiceImpl implements ServicesService {
 
         Service entity = serviceMapper.toEntity(request);
 
-        // ==============================
-        // VIDEO UPLOAD
-        // ==============================
-        if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
-
-            try {
-                log.info("Service video upload started: {}",
-                        request.getVideoFile().getOriginalFilename());
-
-                Map uploadResult =
-                        cloudinaryService.uploadVideo(request.getVideoFile());
-
-                String videoPath = (String) uploadResult.get("secure_url");
-
-                log.info("Service video uploaded successfully: {}", videoPath);
-
-                entity.setVideoUrl(videoPath);
-
-            } catch (Exception e) {
-
-                log.error("Service video upload failed", e);
-
-                throw new RuntimeException(
-                        "Service video upload failed: " + e.getMessage(),
-                        e
-                );
-            }
-
-        } else if (request.getVideoUrl() != null
-                && !request.getVideoUrl().isEmpty()) {
+        /*
+         * Video artıq frontend tərəfindən birbaşa R2-yə yüklənir.
+         * Backend-ə yalnız R2 public URL gəlir.
+         */
+        if (request.getVideoUrl() != null
+                && !request.getVideoUrl().isBlank()) {
 
             entity.setVideoUrl(request.getVideoUrl());
+
+            log.info(
+                    "Service video URL saved: {}",
+                    request.getVideoUrl()
+            );
         }
 
         return serviceMapper.toDto(
@@ -107,56 +86,36 @@ public class ServicesServiceImpl implements ServicesService {
                         )
                 );
 
-        serviceMapper.updateEntityFromRequest(request, service);
+        serviceMapper.updateEntityFromRequest(
+                request,
+                service
+        );
 
-        // ==============================
-        // REMOVE VIDEO
-        // ==============================
+        /*
+         * Video silinməsi tələb olunursa
+         */
         if (removeVideo) {
 
             service.setVideoUrl(null);
 
+            log.info(
+                    "Service video removed from database. Service ID: {}",
+                    id
+            );
         }
 
-        // ==============================
-        // NEW VIDEO UPLOAD
-        // ==============================
-        else if (request.getVideoFile() != null
-                && !request.getVideoFile().isEmpty()) {
-
-            try {
-                log.info("Service video update started: {}",
-                        request.getVideoFile().getOriginalFilename());
-
-                Map uploadResult =
-                        cloudinaryService.uploadVideo(request.getVideoFile());
-
-                String newVideoPath =
-                        (String) uploadResult.get("secure_url");
-
-                log.info("Service video updated successfully: {}",
-                        newVideoPath);
-
-                service.setVideoUrl(newVideoPath);
-
-            } catch (Exception e) {
-
-                log.error("Service video update failed", e);
-
-                throw new RuntimeException(
-                        "Service video update failed: " + e.getMessage(),
-                        e
-                );
-            }
-        }
-
-        // ==============================
-        // VIDEO URL
-        // ==============================
+        /*
+         * Yeni R2 video URL-i gəlibsə
+         */
         else if (request.getVideoUrl() != null
-                && !request.getVideoUrl().isEmpty()) {
+                && !request.getVideoUrl().isBlank()) {
 
             service.setVideoUrl(request.getVideoUrl());
+
+            log.info(
+                    "Service video URL updated: {}",
+                    request.getVideoUrl()
+            );
         }
 
         return serviceMapper.toDto(
@@ -164,14 +123,17 @@ public class ServicesServiceImpl implements ServicesService {
         );
     }
 
-
     @Override
     @Transactional
     public void deleteService(Long id) {
+
         Service service = serviceRepository.findById(id)
-                .orElseThrow(() -> new ServiceNotFoundException("Service not found"));
+                .orElseThrow(() ->
+                        new ServiceNotFoundException(
+                                "Service not found"
+                        )
+                );
+
         serviceRepository.delete(service);
     }
-
-
 }
