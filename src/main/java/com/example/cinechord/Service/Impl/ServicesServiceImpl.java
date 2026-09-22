@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.example.cinechord.Exception.ErrorMessage.SERVICE_NOT_FOUND_EXCEPTION;
 
@@ -50,58 +51,119 @@ public class ServicesServiceImpl implements ServicesService {
     @Override
     @Transactional
     public ServiceResponseDto createService(ServiceRequestDto request) {
+
         Service entity = serviceMapper.toEntity(request);
 
-        // Əgər fayl (MultipartFile) mövcuddursa və boş deyilsə:
+        // ==============================
+        // VIDEO UPLOAD
+        // ==============================
         if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
-            try {
-                // Faylı yüklə və diskdəki yolu al
-                String videoPath = cloudinaryService.uploadFile(request.getVideoFile());
 
-                // Entity-nin videoUrl sahəsinə diskdəki yolu yaz
+            try {
+                log.info("Service video upload started: {}",
+                        request.getVideoFile().getOriginalFilename());
+
+                Map uploadResult =
+                        cloudinaryService.uploadVideo(request.getVideoFile());
+
+                String videoPath = (String) uploadResult.get("secure_url");
+
+                log.info("Service video uploaded successfully: {}", videoPath);
+
                 entity.setVideoUrl(videoPath);
 
             } catch (Exception e) {
-                log.error("Xidmət video faylını yükləyərkən xəta: {}", e.getMessage());
-                // Xəta olarsa, videoUrl boş qalacaq, lakin Entity saxlanacaq.
+
+                log.error("Service video upload failed", e);
+
+                throw new RuntimeException(
+                        "Service video upload failed: " + e.getMessage(),
+                        e
+                );
             }
-        } else if (request.getVideoUrl() != null && !request.getVideoUrl().isEmpty()) {
-            // Əgər fayl yoxdursa, ancaq String URL varsa (məsələn YouTube linki), onu yaz
+
+        } else if (request.getVideoUrl() != null
+                && !request.getVideoUrl().isEmpty()) {
+
             entity.setVideoUrl(request.getVideoUrl());
         }
 
-        return serviceMapper.toDto(serviceRepository.save(entity));
+        return serviceMapper.toDto(
+                serviceRepository.save(entity)
+        );
     }
 
     @Override
     @Transactional
-    public ServiceResponseDto updateService(Long id, ServiceRequestDto request, boolean removeVideo) {
-        Service service = serviceRepository.findById(id)
-                .orElseThrow(() -> new ServiceNotFoundException(SERVICE_NOT_FOUND_EXCEPTION));
+    public ServiceResponseDto updateService(
+            Long id,
+            ServiceRequestDto request,
+            boolean removeVideo) {
 
-        // 1. Digər sahələri yenilə
+        Service service = serviceRepository.findById(id)
+                .orElseThrow(() ->
+                        new ServiceNotFoundException(
+                                SERVICE_NOT_FOUND_EXCEPTION
+                        )
+                );
+
         serviceMapper.updateEntityFromRequest(request, service);
 
-        // 2. Video silmək istəyirsə (Cloudinary-dən silmirik, sadəcə bazadan linki silirik)
+        // ==============================
+        // REMOVE VIDEO
+        // ==============================
         if (removeVideo) {
+
             service.setVideoUrl(null);
+
         }
-        // 3. Yeni fayl varsa (Köhnə fayl Cloudinary-də qalır, yeni link yazılır)
-        else if (request.getVideoFile() != null && !request.getVideoFile().isEmpty()) {
+
+        // ==============================
+        // NEW VIDEO UPLOAD
+        // ==============================
+        else if (request.getVideoFile() != null
+                && !request.getVideoFile().isEmpty()) {
+
             try {
-                String newVideoPath = cloudinaryService.uploadFile(request.getVideoFile());
+                log.info("Service video update started: {}",
+                        request.getVideoFile().getOriginalFilename());
+
+                Map uploadResult =
+                        cloudinaryService.uploadVideo(request.getVideoFile());
+
+                String newVideoPath =
+                        (String) uploadResult.get("secure_url");
+
+                log.info("Service video updated successfully: {}",
+                        newVideoPath);
+
                 service.setVideoUrl(newVideoPath);
+
             } catch (Exception e) {
-                log.error("Video yenilənərkən xəta: {}", e.getMessage());
+
+                log.error("Service video update failed", e);
+
+                throw new RuntimeException(
+                        "Service video update failed: " + e.getMessage(),
+                        e
+                );
             }
         }
-        // 4. Əgər fayl yoxdursa, amma String kimi yeni link gəlibsə
-        else if (request.getVideoUrl() != null && !request.getVideoUrl().isEmpty()) {
+
+        // ==============================
+        // VIDEO URL
+        // ==============================
+        else if (request.getVideoUrl() != null
+                && !request.getVideoUrl().isEmpty()) {
+
             service.setVideoUrl(request.getVideoUrl());
         }
 
-        return serviceMapper.toDto(serviceRepository.save(service));
+        return serviceMapper.toDto(
+                serviceRepository.save(service)
+        );
     }
+
 
     @Override
     @Transactional
@@ -110,4 +172,6 @@ public class ServicesServiceImpl implements ServicesService {
                 .orElseThrow(() -> new ServiceNotFoundException("Service not found"));
         serviceRepository.delete(service);
     }
+
+
 }
