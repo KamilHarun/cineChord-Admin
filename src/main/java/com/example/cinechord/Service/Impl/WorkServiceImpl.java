@@ -41,7 +41,7 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public List<WorkResponseDto> getArchiveWorks() {
-        return workRepository.findAll(Sort.by("sortOrder")).stream()
+        return workRepository.findAll(Sort.by(Sort.Direction.ASC, "sortOrder")).stream()
                 .map(workMapper::toDto)
                 .toList();
     }
