@@ -37,6 +37,9 @@ public class Work extends BaseEntity {
     private String productionYear;
     private Integer sortOrder;
 
+    @Column(name = "hover_image_url")
+    private String hoverImageUrl;
+
     @Builder.Default
     @Column(name = "is_featured")
     private boolean featured = false;

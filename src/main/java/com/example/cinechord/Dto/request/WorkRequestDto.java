@@ -27,6 +27,8 @@ public class WorkRequestDto {
     // Əgər admin hazır link qoymaq istəsə:
     private String videoUrl;
 
+    private String hoverImageUrl;
+
     // Əgər admin fayl yükləyirsə:
     private MultipartFile videoFile;
 

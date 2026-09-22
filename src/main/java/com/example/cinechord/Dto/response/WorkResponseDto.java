@@ -24,6 +24,7 @@ public class WorkResponseDto {
     private String videoUrl;
     private String thumbnailUrl;
     private String previewVideoUrl;
+    private String hoverImageUrl;
 
     private String location;
     private String agency;

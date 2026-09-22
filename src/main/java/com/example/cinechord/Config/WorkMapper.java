@@ -16,7 +16,7 @@ public interface WorkMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "slug", ignore = true) // Slugu adətən kodla generate edirik, request-dən gəlmir
+    @Mapping(target = "slug", ignore = true)// Slugu adətən kodla generate edirik, request-dən gəlmir
 
     void updateEntityFromRequest(WorkRequestDto request, @MappingTarget Work work);
 }
