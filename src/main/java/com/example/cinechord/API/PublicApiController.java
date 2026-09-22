@@ -35,7 +35,7 @@ public class PublicApiController {
 
     @GetMapping("/works")
     public ResponseEntity<Page<WorkResponseDto>> getAllActiveWorks(
-           @PageableDefault(size =9 , sort = "sortOrder") Pageable pageable) {
+           @PageableDefault(size =500 , sort = "sortOrder") Pageable pageable) {
         return new ResponseEntity<>(workService.getAllActiveWorks(pageable) , OK);
     }
 
