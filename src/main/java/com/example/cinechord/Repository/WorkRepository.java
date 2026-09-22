@@ -18,8 +18,6 @@ public interface WorkRepository extends JpaRepository<Work,Long> {
 
     Page<Work> findByActiveTrueAndFeaturedTrue(Pageable pageable);
 
-    <T> Optional<T> findAllByArchivedTrue(Sort sortOrder);
-
 }
 
 
