@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -39,9 +40,10 @@ public class WorkServiceImpl implements WorkService {
     }
 
     @Override
-    public Page<WorkResponseDto> getArchiveWorks(Pageable pageable) {
-        return workRepository.findAllByActiveTrue(pageable)
-                .map(workMapper::toDto);
+    public List<WorkResponseDto> getArchiveWorks() {
+        return workRepository.findAll(Sort.by("sortOrder")).stream()
+                .map(workMapper::toDto)
+                .toList();
     }
 
     @Override

@@ -40,9 +40,8 @@ public class PublicApiController {
     }
 
     @GetMapping("/archive")
-    public ResponseEntity<Page<WorkResponseDto>> getArchiveWorks(
-          @PageableDefault(size = 9 , sort = "sortOrder")  Pageable pageable) {
-        return new ResponseEntity<>(workService.getArchiveWorks(pageable) , OK);
+    public ResponseEntity<List<WorkResponseDto>> getArchiveWorks() {
+        return new ResponseEntity<>(workService.getArchiveWorks() , OK);
     }
 
     @GetMapping("/feature")

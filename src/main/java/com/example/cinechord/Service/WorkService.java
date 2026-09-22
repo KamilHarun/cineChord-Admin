@@ -7,11 +7,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Service
 public interface WorkService {
     Page<WorkResponseDto> getAllActiveWorks(Pageable pageable);
 
-    Page<WorkResponseDto> getArchiveWorks(Pageable pageable);
+    List<WorkResponseDto> getArchiveWorks();
 
     Page<WorkResponseDto> getFeatureWorks(Pageable pageable);
 
