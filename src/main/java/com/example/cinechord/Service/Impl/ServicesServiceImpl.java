@@ -48,6 +48,7 @@ public class ServicesServiceImpl implements ServicesService {
     }
 
     @Override
+    @Transactional
     public ServiceResponseDto createService(ServiceRequestDto request) {
         Service entity = serviceMapper.toEntity(request);
 
@@ -73,6 +74,7 @@ public class ServicesServiceImpl implements ServicesService {
     }
 
     @Override
+    @Transactional
     public ServiceResponseDto updateService(Long id, ServiceRequestDto request, boolean removeVideo) {
         Service service = serviceRepository.findById(id)
                 .orElseThrow(() -> new ServiceNotFoundException(SERVICE_NOT_FOUND_EXCEPTION));
