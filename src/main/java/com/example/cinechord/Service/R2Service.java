@@ -28,17 +28,25 @@ public class R2Service {
     private final S3Presigner s3Presigner; // Yalnız bir dənə saxla
     private final S3Client s3Client;
 
-
-    public Map<String, String> generateUploadUrl(String fileName , String contentType) {
-
+    public Map<String, String> generateUploadUrl(String fileName, String contentType) {
         String uniqueFileName = UUID.randomUUID() + "_" + fileName;
-        String key = "videos/" + uniqueFileName;
+
+        // ✅ DÜZGÜN: fileName özü qovluğu göstərir (videos/, hover/, about/)
+        // Əgər heç bir qovluq yoxdursa, "videos/" default olaraq əlavə edilir
+        String key;
+        if (fileName.contains("/")) {
+            // fileName-də artıq qovluq var (məs: "hover/xxx.jpg" və ya "videos/xxx.mp4")
+            key = uniqueFileName;
+        } else {
+            // fileName-də qovluq yoxdur, default olaraq "videos/" əlavə et
+            key = "videos/" + uniqueFileName;
+        }
 
         PutObjectRequest objectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
                 .contentType(contentType)
-                .build(); //
+                .build();
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(30))
@@ -52,7 +60,7 @@ public class R2Service {
 
         Map<String, String> result = new HashMap<>();
         result.put("uploadUrl", uploadUrl);
-        result.put("fileKey", uniqueFileName);
+        result.put("fileKey", key);
         return result;
     }
 
