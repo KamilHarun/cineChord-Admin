@@ -19,13 +19,13 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 public class R2Service {
-    @Value("${R2_BUCKET_NAME}")
+    @Value("${application.r2.bucket-name}")
     private String bucketName;
 
-    @Value("${R2_PUBLIC_URL}")
+    @Value("${application.r2.public-url}")
     private String publicUrl;
 
-    private final S3Presigner s3Presigner; // Yalnız bir dənə saxla
+    private final S3Presigner s3Presigner;
     private final S3Client s3Client;
     public Map<String, String> generateUploadUrl(String fileName, String contentType) {
 

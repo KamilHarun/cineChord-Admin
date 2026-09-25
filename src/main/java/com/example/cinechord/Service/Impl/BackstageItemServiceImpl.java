@@ -1,0 +1,156 @@
+package com.example.cinechord.Service.Impl;
+
+import com.example.cinechord.Config.BackstageItemMapper;
+import com.example.cinechord.Dto.request.BackstageItemRequestDto;
+import com.example.cinechord.Dto.request.ReorderBackstageItemsRequestDto;
+import com.example.cinechord.Dto.request.UploadUrlRequestDto;
+import com.example.cinechord.Dto.response.BackstageItemResponseDto;
+import com.example.cinechord.Dto.response.UploadUrlResponseDto;
+import com.example.cinechord.Entity.BackstageItem;
+import com.example.cinechord.Repository.BackstageItemRepository;
+import com.example.cinechord.Service.BackstageItemService;
+import com.example.cinechord.Service.R2Service;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class BackstageItemServiceImpl implements BackstageItemService {
+
+    private final BackstageItemRepository backstageItemRepository;
+    private final R2Service r2Service;
+    private final BackstageItemMapper backstageItemMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BackstageItemResponseDto> getAll() {
+
+        log.info("Backstage items fetched");
+       return backstageItemRepository.findAllByOrderBySortOrderAsc()
+                .stream()
+                .map(backstageItemMapper::toResponseDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BackstageItemResponseDto findById(UUID id) {
+        log.info("Backstage item fetched");
+        BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
+
+                new RuntimeException("Backstage Item not found"));
+
+       return backstageItemMapper.toResponseDto(byId);
+
+    }
+
+    @Override
+    public void reorder(ReorderBackstageItemsRequestDto request) {
+
+        log.info("Reordering backstage items");
+
+        List<UUID> ids = request.getIds();
+
+        for (int i = 0; i < ids.size(); i++) {
+
+            BackstageItem item = findItemById(ids.get(i));
+
+            item.setSortOrder(i);
+        }
+    }
+
+    @Override
+    public void delete(UUID id) {
+        log.info("Backstage item deleted");
+        BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
+                new RuntimeException("Backstage Item not found"));
+        backstageItemRepository.deleteById(id);
+
+    }
+
+    @Override
+    public BackstageItemResponseDto update(UUID id, BackstageItemRequestDto request) {
+        log.info("Backstage item updated");
+        BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
+                new RuntimeException("Backstage Item not found"));
+        backstageItemMapper.updateEntity(request, byId);
+        return backstageItemMapper.toResponseDto(backstageItemRepository.save(byId));
+    }
+
+    @Override
+    public BackstageItemResponseDto create(BackstageItemRequestDto request) {
+        log.info("Backstage item created");
+        BackstageItem entity = backstageItemMapper.toEntity(request);
+        backstageItemRepository.save(entity);
+        log.info("Backstage item saved");
+        return backstageItemMapper.toResponseDto(entity);
+    }
+
+    @Override
+    public UploadUrlResponseDto generateUploadUrl(
+            UploadUrlRequestDto request
+    ) {
+
+        log.info(
+                "Generating R2 upload URL for file: {}",
+                request.getFileName()
+        );
+
+        Map<String, String> result = r2Service.generateUploadUrl(
+                request.getFileName(),
+                request.getContentType()
+        );
+
+        return UploadUrlResponseDto.builder()
+                .uploadUrl(result.get("uploadUrl"))
+                .key(result.get("fileKey"))
+                .build();
+    }
+
+    @Override
+    public BackstageItemResponseDto updatePublished(
+            UUID id,
+            boolean published
+    ) {
+
+        log.info(
+                "Updating published status for backstage item: {}",
+                id
+        );
+
+        BackstageItem item = findItemById(id);
+
+        item.setPublished(published);
+
+        return backstageItemMapper.toResponseDto(
+                backstageItemRepository.save(item)
+        );
+    }
+
+    @Override
+    public List<BackstageItemResponseDto> getAllBacktstageItems() {
+        log.info("All backstage items fetched");
+       return backstageItemRepository.findAllByOrderBySortOrderAsc()
+                .stream()
+                .map(backstageItemMapper::toResponseDto)
+                .toList();
+
+    }
+
+    private BackstageItem findItemById(UUID id) {
+        return backstageItemRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Backstage item not found: " + id
+                        )
+                );
+    }
+}

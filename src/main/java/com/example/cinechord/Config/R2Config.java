@@ -13,9 +13,9 @@ import java.net.URI;
 
 @Configuration
 public class R2Config {
-    @Value("${R2_ACCESS_KEY}") private String accessKey;
-    @Value("${R2_SECRET_KEY}") private String secretKey;
-    @Value("${R2_ENDPOINT}") private String endpoint;
+    @Value("${application.r2.access-key}") private String accessKey;
+    @Value("${application.r2.secret-key}") private String secretKey;
+    @Value("${application.r2.endpoint}") private String endpoint;
 
     @Bean
     public S3Presigner s3Presigner() {

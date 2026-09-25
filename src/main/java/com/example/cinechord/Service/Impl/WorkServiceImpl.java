@@ -75,13 +75,11 @@ public class WorkServiceImpl implements WorkService {
             MultipartFile imageFile,
             MultipartFile previewVideoFile
     ) {
-        //  BURADA R2 upload YOXDUR
         Work work = workMapper.toEntity(request);
 
         work.setActive(true);
         work.setShowInGallery(true);
 
-        // YALNIZ Cloudinary (image + preview)
         handleFiles(work, imageFile, previewVideoFile);
 
         return workMapper.toDto(workRepository.save(work));

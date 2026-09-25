@@ -51,11 +51,6 @@ public class ServicesServiceImpl implements ServicesService {
     public ServiceResponseDto createService(ServiceRequestDto request) {
 
         Service entity = serviceMapper.toEntity(request);
-
-        /*
-         * Video artıq frontend tərəfindən birbaşa R2-yə yüklənir.
-         * Backend-ə yalnız R2 public URL gəlir.
-         */
         if (request.getVideoUrl() != null
                 && !request.getVideoUrl().isBlank()) {
 
@@ -90,10 +85,6 @@ public class ServicesServiceImpl implements ServicesService {
                 request,
                 service
         );
-
-        /*
-         * Video silinməsi tələb olunursa
-         */
         if (removeVideo) {
 
             service.setVideoUrl(null);
@@ -103,10 +94,6 @@ public class ServicesServiceImpl implements ServicesService {
                     id
             );
         }
-
-        /*
-         * Yeni R2 video URL-i gəlibsə
-         */
         else if (request.getVideoUrl() != null
                 && !request.getVideoUrl().isBlank()) {
 

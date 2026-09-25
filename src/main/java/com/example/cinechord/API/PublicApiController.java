@@ -1,14 +1,8 @@
 package com.example.cinechord.API;
 
-import com.example.cinechord.Dto.response.AboutResponseDto;
+import com.example.cinechord.Dto.response.*;
 import com.example.cinechord.Dto.request.ContactRequestDto;
-import com.example.cinechord.Dto.response.ContactResponseDto;
-import com.example.cinechord.Dto.response.ServiceResponseDto;
-import com.example.cinechord.Dto.response.WorkResponseDto;
-import com.example.cinechord.Service.AboutService;
-import com.example.cinechord.Service.ContactService;
-import com.example.cinechord.Service.ServicesService;
-import com.example.cinechord.Service.WorkService;
+import com.example.cinechord.Service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,6 +24,7 @@ public class PublicApiController {
     private final ServicesService servicesService;
     private final AboutService aboutService;
     private final ContactService contactService;
+    private final BackstageItemService backstageItemService;
 
                        //Works&Portfolio
 
@@ -74,4 +69,11 @@ public class PublicApiController {
     public ResponseEntity<List<ContactResponseDto>> getContacts(){
         return new ResponseEntity<>(contactService.getContactInfos(), OK);
         }
+
+                        // BACKSTAGE
+    @GetMapping("/api-backstage-items")
+    public ResponseEntity<List<BackstageItemResponseDto>> getAllBackstageItems(){
+        return new ResponseEntity<>(backstageItemService.getAllBacktstageItems(), OK);
+    }
+
     }
