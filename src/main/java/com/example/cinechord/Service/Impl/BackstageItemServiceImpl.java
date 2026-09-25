@@ -98,17 +98,18 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
-    public UploadUrlResponseDto generateUploadUrl(
-            UploadUrlRequestDto request
-    ) {
+    public UploadUrlResponseDto generateUploadUrl(UploadUrlRequestDto request) {
 
-        log.info(
-                "Generating R2 upload URL for file: {}",
-                request.getFileName()
-        );
+        log.info("Generating R2 upload URL for file: {}", request.getFileName());
+
+        String folder = "VIDEO".equalsIgnoreCase(request.getKind())
+                ? "backstage/videos/"
+                : "backstage/posters/";
+
+        String prefixedFileName = folder + request.getFileName();
 
         Map<String, String> result = r2Service.generateUploadUrl(
-                request.getFileName(),
+                prefixedFileName,
                 request.getContentType()
         );
 
