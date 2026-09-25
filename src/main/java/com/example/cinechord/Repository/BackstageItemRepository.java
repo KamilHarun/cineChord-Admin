@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface BackstageItemRepository extends JpaRepository<BackstageItem, UUID> {
+public interface BackstageItemRepository extends JpaRepository<BackstageItem, Long> {
     List<BackstageItem> findAllByOrderBySortOrderAsc();
 
     @Query("SELECT b FROM BackstageItem b WHERE b.published = true ORDER BY b.sortOrder ASC ")

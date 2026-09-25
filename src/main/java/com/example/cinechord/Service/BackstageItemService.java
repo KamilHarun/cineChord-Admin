@@ -18,19 +18,19 @@ public interface BackstageItemService {
     List<BackstageItemResponseDto> getAll();
 
 
-    BackstageItemResponseDto findById(UUID id);
+    BackstageItemResponseDto findById(Long id);
 
     void reorder(@Valid ReorderBackstageItemsRequestDto request);
 
-    void delete(UUID id);
+    void delete(Long id);
 
-    BackstageItemResponseDto update(UUID id, @Valid BackstageItemRequestDto request);
+    BackstageItemResponseDto update(Long id, @Valid BackstageItemRequestDto request);
 
     BackstageItemResponseDto create(@Valid BackstageItemRequestDto request);
 
     UploadUrlResponseDto generateUploadUrl(UploadUrlRequestDto request);
 
-    BackstageItemResponseDto updatePublished(UUID id, @NotNull(message = "Published status is required") boolean published);
+    BackstageItemResponseDto updatePublished(Long id, @NotNull(message = "Published status is required") boolean published);
 
     List<BackstageItemResponseDto> getAllBackstageItems();
 

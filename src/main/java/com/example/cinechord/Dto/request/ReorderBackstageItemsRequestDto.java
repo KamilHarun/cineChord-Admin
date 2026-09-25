@@ -17,5 +17,5 @@ import java.util.UUID;
 @NoArgsConstructor
 public class ReorderBackstageItemsRequestDto {
     @NotEmpty(message = "Ids are required")
-    private List<@NotNull UUID> ids;
+    private List<@NotNull Long> ids;
 }

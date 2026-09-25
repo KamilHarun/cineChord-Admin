@@ -45,7 +45,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
     @Override
     @Transactional(readOnly = true)
-    public BackstageItemResponseDto findById(UUID id) {
+    public BackstageItemResponseDto findById(Long id) {
         log.info("Backstage item fetched");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
 
@@ -60,7 +60,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
         log.info("Reordering backstage items");
 
-        List<UUID> ids = request.getIds();
+        List<Long> ids = request.getIds();
 
         for (int i = 0; i < ids.size(); i++) {
 
@@ -71,7 +71,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
-    public void delete(UUID id) {
+    public void delete(Long id) {
         log.info("Backstage item deleted");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Backstage Item not found"));
@@ -80,7 +80,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
-    public BackstageItemResponseDto update(UUID id, BackstageItemRequestDto request) {
+    public BackstageItemResponseDto update(Long id, BackstageItemRequestDto request) {
         log.info("Backstage item updated");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Backstage Item not found"));
@@ -121,7 +121,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
     @Override
     public BackstageItemResponseDto updatePublished(
-            UUID id,
+            Long id,
             boolean published
     ) {
 
@@ -164,7 +164,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
                 .toList();
     }
 
-    private BackstageItem findItemById(UUID id) {
+    private BackstageItem findItemById(Long id) {
         return backstageItemRepository
                 .findById(id)
                 .orElseThrow(() ->

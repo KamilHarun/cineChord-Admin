@@ -44,7 +44,7 @@ public class AdminBackstageItemController {
     @GetMapping("/{id}")
     @Operation(summary = "Get backstage item by ID")
     public ResponseEntity<BackstageItemResponseDto> getById(
-            @PathVariable UUID id
+            @PathVariable Long id
     ) {
         return ResponseEntity.ok(backstageItemService.findById(id)
         );
@@ -61,7 +61,7 @@ public class AdminBackstageItemController {
     @PutMapping("/{id}")
     @Operation(summary = "Update backstage item")
     public ResponseEntity<BackstageItemResponseDto> update(
-            @PathVariable UUID id,
+            @PathVariable Long id,
             @Valid @RequestBody BackstageItemRequestDto request
     ) {
         return ResponseEntity.ok(backstageItemService.update(id, request)
@@ -71,7 +71,7 @@ public class AdminBackstageItemController {
     @PatchMapping("/{id}/publish")
     @Operation(summary = "Publish or unpublish backstage item")
     public ResponseEntity<BackstageItemResponseDto> togglePublish(
-            @PathVariable UUID id,
+            @PathVariable Long id,
             @RequestBody PublishRequestDto request
     ) {
         return ResponseEntity.ok(backstageItemService.updatePublished(
@@ -93,7 +93,7 @@ public class AdminBackstageItemController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete backstage item")
     public ResponseEntity<Void> delete(
-            @PathVariable UUID id
+            @PathVariable Long id
     ) {
         backstageItemService.delete(id);
         return ResponseEntity.noContent().build();
