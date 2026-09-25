@@ -13,6 +13,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UploadUrlRequestDto {
 
+    @NotBlank(message = "Upload URL is required")
+    private String kind;
+
     @NotBlank(message = "File name is required")
     @Size(max = 255, message = "File name must not exceed 255 characters")
     private String fileName;

@@ -1,14 +1,13 @@
 package com.example.cinechord.Service;
 
+import com.example.cinechord.Dto.response.PublicBackstageItemDto;
 import com.example.cinechord.Dto.response.BackstageItemResponseDto;
 import com.example.cinechord.Dto.request.BackstageItemRequestDto;
 import com.example.cinechord.Dto.request.ReorderBackstageItemsRequestDto;
 import com.example.cinechord.Dto.request.UploadUrlRequestDto;
 import com.example.cinechord.Dto.response.UploadUrlResponseDto;
-import com.example.cinechord.Entity.BackstageItem;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,6 +32,8 @@ public interface BackstageItemService {
 
     BackstageItemResponseDto updatePublished(UUID id, @NotNull(message = "Published status is required") boolean published);
 
-    List<BackstageItemResponseDto> getAllBacktstageItems();
+    List<BackstageItemResponseDto> getAllBackstageItems();
+
+    List<PublicBackstageItemDto> getPublished();
 
 }

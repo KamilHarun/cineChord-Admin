@@ -2,6 +2,7 @@ package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.BackstageItemMapper;
 import com.example.cinechord.Dto.request.BackstageItemRequestDto;
+import com.example.cinechord.Dto.response.PublicBackstageItemDto;
 import com.example.cinechord.Dto.request.ReorderBackstageItemsRequestDto;
 import com.example.cinechord.Dto.request.UploadUrlRequestDto;
 import com.example.cinechord.Dto.response.BackstageItemResponseDto;
@@ -14,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,6 +24,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Slf4j
 public class BackstageItemServiceImpl implements BackstageItemService {
+
+    @Value("${application.r2.public-url}")
+    private String r2PublicUrl;
 
     private final BackstageItemRepository backstageItemRepository;
     private final R2Service r2Service;
@@ -135,13 +139,28 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
-    public List<BackstageItemResponseDto> getAllBacktstageItems() {
+    public List<BackstageItemResponseDto> getAllBackstageItems() {
         log.info("All backstage items fetched");
        return backstageItemRepository.findAllByOrderBySortOrderAsc()
                 .stream()
                 .map(backstageItemMapper::toResponseDto)
                 .toList();
 
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PublicBackstageItemDto> getPublished() {
+        return backstageItemRepository.getAllPublishedItems()
+                .stream()
+                .map(item -> PublicBackstageItemDto.builder()
+                        .title(item.getTitle())
+                        .brand(item.getBrand())
+                        .sortOrder(item.getSortOrder())
+                        .videoUrl(r2PublicUrl + "/" + item.getVideoKey())
+                        .posterUrl(r2PublicUrl + "/" + item.getPosterKey())
+                        .build())
+                .toList();
     }
 
     private BackstageItem findItemById(UUID id) {

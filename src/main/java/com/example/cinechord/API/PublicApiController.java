@@ -1,5 +1,6 @@
 package com.example.cinechord.API;
 
+import com.example.cinechord.Dto.response.PublicBackstageItemDto;
 import com.example.cinechord.Dto.response.*;
 import com.example.cinechord.Dto.request.ContactRequestDto;
 import com.example.cinechord.Service.*;
@@ -73,7 +74,15 @@ public class PublicApiController {
                         // BACKSTAGE
     @GetMapping("/api-backstage-items")
     public ResponseEntity<List<BackstageItemResponseDto>> getAllBackstageItems(){
-        return new ResponseEntity<>(backstageItemService.getAllBacktstageItems(), OK);
+        return new ResponseEntity<>(backstageItemService.getAllBackstageItems(), OK);
     }
+
+    @GetMapping
+    public ResponseEntity<List<PublicBackstageItemDto>> getPublishedBackstage(
+    ){
+        return new ResponseEntity<>(backstageItemService.getPublished() , OK);
+    }
+
+
 
     }
