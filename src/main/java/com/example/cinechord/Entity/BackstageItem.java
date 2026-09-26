@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
-import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
