@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class BackstageItemResponseDto {
+    private Long id;
 
     private String title;
     private String posterKey;
