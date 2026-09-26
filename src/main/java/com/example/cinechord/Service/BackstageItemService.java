@@ -32,8 +32,6 @@ public interface BackstageItemService {
 
     BackstageItemResponseDto updatePublished(Long id, @NotNull(message = "Published status is required") boolean published);
 
-    List<BackstageItemResponseDto> getAllBackstageItems();
-
     List<PublicBackstageItemDto> getPublished();
 
 }

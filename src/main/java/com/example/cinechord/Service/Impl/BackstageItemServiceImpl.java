@@ -140,16 +140,6 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
-    public List<BackstageItemResponseDto> getAllBackstageItems() {
-        log.info("All backstage items fetched");
-       return backstageItemRepository.findAllByOrderBySortOrderAsc()
-                .stream()
-                .map(backstageItemMapper::toResponseDto)
-                .toList();
-
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public List<PublicBackstageItemDto> getPublished() {
         return backstageItemRepository.getAllPublishedItems()

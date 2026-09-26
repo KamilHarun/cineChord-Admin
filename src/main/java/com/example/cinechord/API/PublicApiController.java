@@ -72,12 +72,8 @@ public class PublicApiController {
         }
 
                         // BACKSTAGE
-    @GetMapping("/api-backstage-items")
-    public ResponseEntity<List<BackstageItemResponseDto>> getAllBackstageItems(){
-        return new ResponseEntity<>(backstageItemService.getAllBackstageItems(), OK);
-    }
 
-    @GetMapping
+    @GetMapping("/bactsage")
     public ResponseEntity<List<PublicBackstageItemDto>> getPublishedBackstage(
     ){
         return new ResponseEntity<>(backstageItemService.getPublished() , OK);
