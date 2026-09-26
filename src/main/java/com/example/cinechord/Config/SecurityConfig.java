@@ -72,8 +72,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/feature/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/service/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/about/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll() // Contact Formu
-
+                        .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/backstage/**").permitAll()
                         // About Məlumatı (AboutController: /api/about)
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
 
