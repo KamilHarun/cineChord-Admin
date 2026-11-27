@@ -24,6 +24,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+import static java.nio.file.attribute.AclEntryPermission.DELETE;
+import static javax.swing.text.html.FormSubmitEvent.MethodType.POST;
+import static org.aspectj.apache.bcel.Constants.PUSH;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -66,16 +70,20 @@ public class SecurityConfig {
                                 "/admin.css",
                                 "/admin.html",
                                 "/admin.js",
-                                "/api/r2/**",
                                 "/favicon.ico"
-                        ).permitAll()                        .requestMatchers(HttpMethod.GET, "/api/archive/**").permitAll()
+                        ).permitAll()
+                        .requestMatchers("/api/r2/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/archive/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/feature/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/service/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/about/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/backstage/**").permitAll()
-                        // About Məlumatı (AboutController: /api/about)
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+
+
+
 
                         // Bütün /admin yolları üçün giriş (token) tələb olunur.
                         .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -97,8 +105,8 @@ public class SecurityConfig {
         // ✅ Bütün domain-ləri əlavə edin
         configuration.setAllowedOrigins(List.of(
                 "https://cinechord.az",
-                "https://www.cinechord.az",                // www versiyası
-                "https://cinechord.vercell.app",           // Netlify
+                "https://www.cinechord.az",
+                "https://cinechord.vercel.app",
                 "https://cinechord-admin-production.up.railway.app", // Backend özü
                 "http://localhost:3000",
                 "http://localhost:5500",

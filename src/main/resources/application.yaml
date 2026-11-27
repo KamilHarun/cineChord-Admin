@@ -5,27 +5,31 @@ spring:
   application:
     name: CineChordBackend
 
+  data:
+    redis:
+      timeout: 2s
+      connect-timeout: 2s
+
   devtools:
     restart:
       exclude: com/example/cinechord/Entity/**
 
   datasource:
-    # Lokalda 5435, Railway'də avtomatik PGHOST/PGPORT istifadə olunur.
-    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:postgres}
+    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5435}/${PGDATABASE:cinechord_db}
     username: ${PGUSER:postgres}
     password: ${PGPASSWORD:password}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: none   # Liquibase istifadə edildiyi üçün NONE olmalıdır
-    show-sql: true
+      ddl-auto: none
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
 
   liquibase:
-    enabled: false
+    enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
   servlet:
@@ -39,12 +43,24 @@ spring:
 
 brevo:
   api:
-    key: ${BREVO_API_KEY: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}
+    key: ${BREVO_API_KEY}
   sender:
     name: ${BREVO_SENDER_NAME:CineChord}
     email: ${BREVO_SENDER_EMAIL:info@cinechord.az}
   recipient:
-    email: ${BREVO_RECIPIENT_EMAIL:harunov21@gmail.com}
+    email: ${BREVO_RECIPIENT_EMAIL}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
 
 cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME}
@@ -60,16 +76,15 @@ application:
   initializer:
     admin:
       username: ${DEFAULT_ADMIN_USERNAME:admin}
-      password: ${DEFAULT_ADMIN_PASSWORD:cinechordadmin}
+      password: ${DEFAULT_ADMIN_PASSWORD}
       email: ${DEFAULT_ADMIN_EMAIL:admin@cinechord.az}
 
   r2:
-    access-key: ${R2_ACCESS_KEY:f09ca6c3d0396ffb23eb9152194b6b42}
-    secret-key: ${R2_SECRET_KEY:12d333b9ea2f71262db4508b93144461001731d8f366029b33a8bd80c30feb78}
-    endpoint: ${R2_ENDPOINT:https://fdc02267aaec27dc221dac45a243d2e9.r2.cloudflarestorage.com}
-    bucket-name: ${R2_BUCKET_NAME:}
-    public-url: ${R2_PUBLIC_URL:https://pub-0ed548450bc549689ffc7fc01f88afae.r2.dev}
-
+    access-key: ${R2_ACCESS_KEY}
+    secret-key: ${R2_SECRET_KEY}
+    endpoint: ${R2_ENDPOINT}
+    bucket-name: ${R2_BUCKET_NAME}
+    public-url: ${R2_PUBLIC_URL}
 
 springdoc:
   api-docs:

@@ -18,6 +18,8 @@ import com.example.cinechord.Service.R2Service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,13 +39,15 @@ public class AboutServiceImpl implements AboutService {
     private final R2Service r2Service;
 
     @Override
-    @Transactional // Verilənlər bazası bağlantısını açıq saxlayır
+    @Transactional
+    @Cacheable(value = "about",
+            key = "'info:' + (#lang == null ? 'en' : #lang.toLowerCase())")
     public AboutResponseDto getAboutInfos(String lang) {
         // ID-yə bağlı qalmadan ilk tapılan məlumatı götürürük
         About about = aboutRepository.findFirstByOrderByIdAsc().orElseGet(() -> {
             About newAbout = new About();
             newAbout.setMainTitle("OUR STORY");
-            return aboutRepository.save(newAbout); // Baza boşdursa, yeni sətir yaradır
+            return aboutRepository.save(newAbout);
         });
 
         if ("az".equalsIgnoreCase(lang)) {
@@ -54,6 +58,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about", allEntries = true)
     public AboutResponseDto updateAboutPage(AboutRequestDto request, MultipartFile videoFile) {
         // 1. Mövcud About datasını tapırıq
         About about = aboutRepository.findFirstByOrderByIdAsc()
@@ -100,7 +105,7 @@ public class AboutServiceImpl implements AboutService {
             }
         }
 
-        // 6. Bazada saxla və DTO-ya çevir
+        // 6.  saxla və DTO-ya çevir
         About updatedAbout = aboutRepository.save(about);
 
         log.info("About səhifəsi yeniləndi. R2 URL: {}", updatedAbout.getWhyMediaUrl());
@@ -110,6 +115,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about", allEntries = true)
     public AboutResponseDto updateWhyMedia(MultipartFile whyMediaFile, String whyMediaType) {
         About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseThrow(() -> new AboutNotFoundException(ErrorMessage.ABOUT_NOT_FOUND_EXCEPTION));
@@ -152,6 +158,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about", allEntries = true)
     public void deleteWhyMedia() {
         About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseThrow(() -> new AboutNotFoundException(ErrorMessage.ABOUT_NOT_FOUND_EXCEPTION));
@@ -176,6 +183,8 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @Cacheable(value = "about",
+            key = "'team:' + (#lang == null ? 'en' : #lang.toLowerCase())")
     public List<TeamMemberResponseDto> getAllTeamMembers(String lang) {
         About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseThrow(() -> new AboutNotFoundException("About page data not found"));
@@ -190,6 +199,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about", allEntries = true)
     public TeamMemberResponseDto addTeamMember(TeamMemberRequestDto dto, MultipartFile imageFile) {
         About about = aboutRepository.findFirstByOrderByIdAsc()
                 .orElseThrow(() -> new AboutNotFoundException(ErrorMessage.ABOUT_NOT_FOUND_EXCEPTION));
@@ -227,6 +237,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about" , allEntries = true)
    public TeamMemberResponseDto updateMembers(TeamMemberRequestDto teamMemberRequestDto, MultipartFile imageFile, Long id) {
         TeamMember teamMember = teamMemberRepository.findById(id)
                 .orElseThrow(() -> new TeamMemberNotFoundException(ErrorMessage.TEAM_MEMBER_NOT_FOUND_EXCEPTION));
@@ -268,6 +279,7 @@ public class AboutServiceImpl implements AboutService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "about" , allEntries = true)
     public void deleteTeamMember(Long id) {
         TeamMember teamMember = teamMemberRepository.findById(id)
                 .orElseThrow(() -> new TeamMemberNotFoundException(ErrorMessage.TEAM_MEMBER_NOT_FOUND_EXCEPTION));

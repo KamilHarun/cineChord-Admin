@@ -1,5 +1,6 @@
 package com.example.cinechord.Service.Impl;
 
+import com.example.cinechord.Config.RestPage;
 import com.example.cinechord.Config.WorkMapper;
 import com.example.cinechord.Dto.request.WorkRequestDto;
 import com.example.cinechord.Dto.response.WorkResponseDto;
@@ -12,6 +13,8 @@ import com.example.cinechord.Service.WorkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -33,11 +36,37 @@ public class WorkServiceImpl implements WorkService {
     private final CloudinaryService cloudinaryService;
     private final R2Service r2Service;
 
+    // ===================== PUBLIC (CACHE) =====================
+
     @Override
+    @Cacheable(value = "works",
+            key = "'gallery:' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort")
     public Page<WorkResponseDto> getAllActiveWorks(Pageable pageable) {
-        return workRepository.findByActiveTrueAndShowInGalleryTrue(pageable)
+        Page<WorkResponseDto> page = workRepository
+                .findByActiveTrueAndShowInGalleryTrue(pageable)
                 .map(workMapper::toDto);
+        return new RestPage<>(page.getContent(), pageable, page.getTotalElements());
     }
+
+    @Override
+    @Cacheable(value = "works",
+            key = "'featured:' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort")
+    public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
+        Page<WorkResponseDto> page = workRepository
+                .findByActiveTrueAndFeaturedTrue(pageable)
+                .map(workMapper::toDto);
+        return new RestPage<>(page.getContent(), pageable, page.getTotalElements());
+    }
+
+    @Override
+    @Cacheable(value = "works", key = "'id:' + #id")
+    public WorkResponseDto findById(Long id) {
+        Work work = workRepository.findById(id)
+                .orElseThrow(() -> new WorkNotFoundException("İş tapılmadı ID: " + id));
+        return workMapper.toDto(work);
+    }
+
+    // ===================== CACHE YOX =====================
 
     @Override
     public List<WorkResponseDto> getArchiveWorks() {
@@ -47,29 +76,19 @@ public class WorkServiceImpl implements WorkService {
     }
 
     @Override
-    public Page<WorkResponseDto> getFeatureWorks(Pageable pageable) {
-        return workRepository.findByActiveTrueAndFeaturedTrue(pageable)
-                .map(workMapper::toDto);
-    }
-
-    @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-        Page<Work> page = workRepository.findAllByActiveTrue(pageable); // Və ya findAll(pageable)
+        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
         List<WorkResponseDto> safeContent = page.getContent()
                 .stream()
                 .map(workMapper::toDto).toList();
         return new PageImpl<>(safeContent, pageable, page.getTotalElements());
     }
 
-    @Override
-    public WorkResponseDto findById(Long id) {
-        Work work = workRepository.findById(id)
-                .orElseThrow(() -> new WorkNotFoundException("İş tapılmadı ID: " + id));
-        return workMapper.toDto(work);
-    }
+    // ===================== YAZMA (EVICT) =====================
 
     @Override
     @Transactional
+    @CacheEvict(value = "works", allEntries = true)
     public WorkResponseDto createWork(
             WorkRequestDto request,
             MultipartFile imageFile,
@@ -87,7 +106,9 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     @Transactional
-    public WorkResponseDto updateWork(Long id, WorkRequestDto request, MultipartFile imageFile, MultipartFile previewVideoFile) {
+    @CacheEvict(value = "works", allEntries = true)
+    public WorkResponseDto updateWork(Long id, WorkRequestDto request,
+                                      MultipartFile imageFile, MultipartFile previewVideoFile) {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
@@ -115,6 +136,7 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "works", allEntries = true)
     public WorkResponseDto deleteWork(Long id) {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
@@ -126,12 +148,12 @@ public class WorkServiceImpl implements WorkService {
         return workMapper.toDto(workRepository.save(work));
     }
 
-    // YENİLƏNMİŞ HANDLE FILES (Yalnız Cloudinary üçün)
+    // ===================== HELPER =====================
+
     private void handleFiles(Work work, MultipartFile image, MultipartFile previewVideo) {
 
         // 1. Thumbnail (Şəkil) - Cloudinary-ə
         if (image != null && !image.isEmpty()) {
-            // Köhnə şəkli sil
             if (work.getThumbnailUrl() != null) cloudinaryService.deleteFile(work.getThumbnailUrl());
 
             String path = cloudinaryService.uploadFile(image);
@@ -140,17 +162,15 @@ public class WorkServiceImpl implements WorkService {
 
         // 2. Preview Video (Kiçik ölçülü) - Cloudinary-ə
         if (previewVideo != null && !previewVideo.isEmpty()) {
-            // Köhnə preview-nu sil
             if (work.getPreviewVideoUrl() != null) cloudinaryService.deleteFile(work.getPreviewVideoUrl());
 
             String path = cloudinaryService.uploadFile(previewVideo);
             work.setPreviewVideoUrl(path);
         }
 
-        // 3. Əgər Thumbnail hələ də yoxdursa və R2 videosu varsa, videodan JPG hazırlamağa çalış
+        // 3. Thumbnail hələ də yoxdursa və video Cloudinary-dədirsə, videodan JPG hazırla
         if ((work.getThumbnailUrl() == null || work.getThumbnailUrl().isEmpty())
                 && work.getVideoUrl() != null && work.getVideoUrl().contains("cloudinary")) {
-            // Bu yalnız Cloudinary-də olan videolar üçün işləyir
             work.setThumbnailUrl(work.getVideoUrl().replace(".mp4", ".jpg").replace(".mov", ".jpg"));
         }
     }

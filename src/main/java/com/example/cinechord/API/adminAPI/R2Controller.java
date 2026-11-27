@@ -28,10 +28,10 @@ public class R2Controller {
 
         @DeleteMapping("/video")
         public ResponseEntity<Void> deleteVideo(
-                @RequestParam String fileUrl
+                @RequestParam String fileKey
         ) {
 
-            r2Service.deleteVideo(fileUrl);
+            r2Service.deleteVideo(fileKey);
 
             return ResponseEntity.noContent().build();
         }

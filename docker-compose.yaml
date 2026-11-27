@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
@@ -6,18 +5,88 @@ services:
     restart: always
     ports:
       - '5435:5432'
-
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=cinechord_db # Bazanın adı
+      - POSTGRES_DB=cinechord_db
     volumes:
       - cinechord_data:/var/lib/postgresql/data
     networks:
       - cinechord_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: cinechord_redis
+    restart: always
+    ports:
+      - '6379:6379'
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - cinechord_network
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: cinechord_redisinsight
+    restart: always
+    ports:
+      - '5540:5540'
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      - redis
+    networks:
+      - cinechord_network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: cinechord_prometheus
+    restart: always
+    ports:
+      - '9091:9090'
+    volumes:
+      - ./Monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - cinechord_network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: cinechord_grafana
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin12345
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - cinechord_network
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: cinechord_pg_exporter
+    restart: always
+    environment:
+      - DATA_SOURCE_NAME=postgresql://postgres:password@postgres:5432/cinechord_db?sslmode=disable
+    depends_on:
+      - postgres
+    networks:
+      - cinechord_network
+
 
 networks:
   cinechord_network:
 
 volumes:
   cinechord_data:
+  prometheus_data:
+  grafana_data:
+  redis_data:
+  redisinsight_data:

@@ -13,6 +13,8 @@ import com.example.cinechord.Service.BackstageItemService;
 import com.example.cinechord.Service.R2Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
@@ -71,6 +73,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
+    @CacheEvict(value = "backstage-public", allEntries = true)
     public void delete(Long id) {
         log.info("Backstage item deleted");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
@@ -80,6 +83,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
+    @CacheEvict(value = "backstage-public", allEntries = true)
     public BackstageItemResponseDto update(Long id, BackstageItemRequestDto request) {
         log.info("Backstage item updated");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
@@ -89,6 +93,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
+    @CacheEvict(value = "backstage-public", allEntries = true)
     public BackstageItemResponseDto create(BackstageItemRequestDto request) {
         log.info("Backstage item created");
         BackstageItem entity = backstageItemMapper.toEntity(request);
@@ -141,6 +146,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "backstage-public", key = "'all'")
     public List<PublicBackstageItemDto> getPublished() {
         return backstageItemRepository.getAllPublishedItems()
                 .stream()

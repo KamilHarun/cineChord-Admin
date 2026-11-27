@@ -3,7 +3,9 @@ package com.example.cinechord.Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -67,14 +69,76 @@ public class R2Service {
         return result;
     }
 
-    public void deleteVideo(String fileUrl) {
-        if (fileUrl == null || !fileUrl.contains("r2.dev")) return; // R2 deyilsə toxunma
+    public void deleteVideo(String fileKey) {
+
+        if (fileKey == null || fileKey.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "File key cannot be empty"
+            );
+        }
+
+        String normalizedKey = fileKey.trim();
+
+        // Absolute path
+        if (normalizedKey.startsWith("/")
+                || normalizedKey.contains("\\")
+                || normalizedKey.contains("?")
+                || normalizedKey.contains("#")
+                || normalizedKey.contains("%")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid file key"
+            );
+        }
+
+        String[] segments = normalizedKey.split("/", -1);
+
+        for (String segment : segments) {
+            if (segment.isBlank()
+                    || segment.equals(".")
+                    || segment.equals("..")) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid file key"
+                );
+            }
+        }
+
+        // Faylın son hissəsi UUID_filename formatı
+        String fileName = segments[segments.length - 1];
+
+        String uuidPrefixPattern =
+                "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-"
+                        + "[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+                        + "[0-9a-fA-F]{12}_.+$";
+
+        if (!fileName.matches(uuidPrefixPattern)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid file key format"
+            );
+        }
+
         try {
-            String key = fileUrl.replace(publicUrl + "/", "");
-            s3Client.deleteObject(DeleteObjectRequest.builder().bucket(bucketName).key(key).build());
-            log.info("R2-dən video silindi: {}", key);
+            s3Client.deleteObject(
+                    DeleteObjectRequest.builder()
+                            .bucket(bucketName)
+                            .key(normalizedKey)
+                            .build()
+            );
+
+            log.info("R2 delete request completed for key: {}", normalizedKey);
+
         } catch (Exception e) {
-            log.error("R2 silinmə xətası: {}", e.getMessage());
+            log.error("R2 file deletion failed for key: {}", normalizedKey, e);
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "File deletion failed"
+            );
         }
     }
 }

@@ -6,6 +6,8 @@ import com.example.cinechord.Dto.response.AboutResponseDto;
 import com.example.cinechord.Dto.response.TeamMemberResponseDto;
 import com.example.cinechord.Service.AboutService;
 import com.example.cinechord.Service.ServicesService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -25,6 +27,7 @@ public class AdminAboutController {
     private final ServicesService servicesService;
 
     @GetMapping("/getAbout")
+    @Operation(summary = "Get About Page")
     public ResponseEntity<AboutResponseDto> getAbout(
             @RequestParam(value = "lang", required = false, defaultValue = "en") String lang)
     {
@@ -32,8 +35,9 @@ public class AdminAboutController {
     }
 
     @PutMapping("/updateAbout")
+    @Operation(summary = "Update About Page")
     public ResponseEntity<AboutResponseDto> updateAbout(
-            @ModelAttribute AboutRequestDto request,
+            @ModelAttribute @Valid AboutRequestDto request,
             @RequestParam(value = "videoFile", required = false) MultipartFile videoFile    ) {
         return ResponseEntity.ok(aboutService.updateAboutPage(request, videoFile));
     }
@@ -41,6 +45,7 @@ public class AdminAboutController {
     // ============== WHY CINECHORD MEDIA ==============
 
     @PostMapping("/why-media")
+    @Operation(summary = "Upload why media")
     public ResponseEntity<AboutResponseDto> updateWhyMedia(
             @RequestParam("whyMediaFile")  MultipartFile whyMediaFile,
             @RequestParam("whyMediaType") String whyMediaType
@@ -49,6 +54,7 @@ public class AdminAboutController {
     }
 
     @DeleteMapping("/why-media")
+    @Operation(summary = "Delete why media")
     public ResponseEntity<Void> deleteWhyMedia() {
         aboutService.deleteWhyMedia();
         return ResponseEntity.noContent().build();
@@ -57,18 +63,21 @@ public class AdminAboutController {
     // ============== TEAM MEMBERS  ==============
 
     @GetMapping("/team")
+    @Operation(summary = "Get Team Members")
     public ResponseEntity <List<TeamMemberResponseDto>>getTeam(@RequestParam(value = "lang" , required = false ,
             defaultValue = "en") String lang) {
         return ResponseEntity.ok(aboutService.getAllTeamMembers(lang));
     }
 
     @PostMapping("/team")
-    public ResponseEntity<TeamMemberResponseDto> addTeamMember(@ModelAttribute TeamMemberRequestDto teamMemberRequestDto,
+    @Operation(summary = "Add Team Member")
+    public ResponseEntity<TeamMemberResponseDto> addTeamMember(@ModelAttribute @Valid TeamMemberRequestDto teamMemberRequestDto,
                                                           @RequestParam("imageFile") MultipartFile imageFile) {
         return new ResponseEntity<>(aboutService.addTeamMember(teamMemberRequestDto , imageFile) , OK);
     }
 
     @PutMapping("/team/{id}")
+    @Operation(summary = "Update Team Member")
     public ResponseEntity<TeamMemberResponseDto> updateTeamMember(@ModelAttribute TeamMemberRequestDto teamMemberRequestDto,
                                                              @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
                                                              @PathVariable Long id){
@@ -76,6 +85,7 @@ public class AdminAboutController {
     }
 
     @DeleteMapping("/team/{id}")
+    @Operation(summary = "Delete Team Member")
     public ResponseEntity<Void> deleteTeamMember(@PathVariable Long id){
         aboutService.deleteTeamMember(id);
         return ResponseEntity.noContent().build();

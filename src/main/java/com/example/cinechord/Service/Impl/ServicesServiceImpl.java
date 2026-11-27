@@ -11,6 +11,8 @@ import com.example.cinechord.Service.ServicesService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,8 @@ public class ServicesServiceImpl implements ServicesService {
     private final ServiceMapper serviceMapper;
 
     @Override
+    @Transactional
+    @Cacheable(value = "services", key = "#lang == null ? 'en' : #lang.toLowerCase()")
     public List<ServiceResponseDto> getAllService(String lang) {
 
         boolean isAz = "az".equalsIgnoreCase(lang);
@@ -48,6 +52,7 @@ public class ServicesServiceImpl implements ServicesService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "services", allEntries = true)
     public ServiceResponseDto createService(ServiceRequestDto request) {
 
         Service entity = serviceMapper.toEntity(request);
@@ -69,6 +74,7 @@ public class ServicesServiceImpl implements ServicesService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "services", allEntries = true)
     public ServiceResponseDto updateService(
             Long id,
             ServiceRequestDto request,
@@ -112,6 +118,7 @@ public class ServicesServiceImpl implements ServicesService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "services", allEntries = true)
     public void deleteService(Long id) {
 
         Service service = serviceRepository.findById(id)
