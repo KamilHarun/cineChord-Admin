@@ -1,6 +1,5 @@
-package com.example.cinechord.Config;
+package com.example.cinechord.Mapper;
 
-import com.example.cinechord.Dto.response.PublicBackstageItemDto;
 import com.example.cinechord.Dto.response.BackstageItemResponseDto;
 import com.example.cinechord.Dto.request.BackstageItemRequestDto;
 import com.example.cinechord.Entity.BackstageItem;

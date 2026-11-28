@@ -1,4 +1,4 @@
-package com.example.cinechord.Config;
+package com.example.cinechord.Mapper;
 
 import com.example.cinechord.Dto.request.ContactRequestDto;
 import com.example.cinechord.Dto.response.ContactResponseDto;
