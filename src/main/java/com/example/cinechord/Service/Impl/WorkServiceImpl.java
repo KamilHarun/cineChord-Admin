@@ -1,7 +1,7 @@
 package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.RestPage;
-import com.example.cinechord.Config.WorkMapper;
+import com.example.cinechord.Mapper.WorkMapper;
 import com.example.cinechord.Dto.request.WorkRequestDto;
 import com.example.cinechord.Dto.response.WorkResponseDto;
 import com.example.cinechord.Entity.Work;
@@ -24,7 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-import static com.example.cinechord.Exception.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
+import static com.example.cinechord.Enum.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
 
 @Service
 @RequiredArgsConstructor

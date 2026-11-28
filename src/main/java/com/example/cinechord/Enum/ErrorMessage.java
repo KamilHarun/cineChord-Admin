@@ -1,4 +1,4 @@
-package com.example.cinechord.Exception;
+package com.example.cinechord.Enum;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,6 +23,11 @@ public enum ErrorMessage {
 
     //  Team Member
     TEAM_MEMBER_NOT_FOUND_EXCEPTION("Komanda üzvü tapılmadı (ID: %s)"),
+
+    //  HomeSlide
+    HOME_SLIDE_NOT_FOUND_EXCEPTION ("Home Slide tapılmadı"),
+    INVALID_CONTENT_TYPE("Yanlış fayl tipi: %s"),
+    FILE_NAME_REQUIRED("Fayl adı tələb olunur"),
 
     //  File Operations
     FILE_UPLOAD_EXCEPTION("Fayl yüklənə bilmədi: %s"),

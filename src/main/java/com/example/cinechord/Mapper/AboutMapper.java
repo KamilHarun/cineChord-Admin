@@ -1,4 +1,4 @@
-package com.example.cinechord.Config;
+package com.example.cinechord.Mapper;
 
 import com.example.cinechord.Dto.request.AboutRequestDto;
 import com.example.cinechord.Dto.response.AboutResponseDto;
@@ -13,9 +13,7 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring" , unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AboutMapper {
 
-    // ============================================
     //          ABOUT ENTITY MAPPINGS
-    // ============================================
 
     /**
      * Entity → Response DTO (English)
@@ -66,9 +64,7 @@ public interface AboutMapper {
     @Mapping(target = "teamMembers", ignore = true) // Ayrıca CRUD
     void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
 
-    // ============================================
     //       TEAM MEMBER ENTITY MAPPINGS
-    // ============================================
 
     /**
      * TeamMember Entity → Response DTO (English)
@@ -83,9 +79,7 @@ public interface AboutMapper {
     @Mapping(source = "bioAz", target = "bio")
     TeamMemberResponseDto toTeamMemberResponseDtoAz(TeamMember teamMember);
 
-    // ============================================
     //          CUSTOM LIST MAPPINGS
-    // ============================================
 
     /**
      * List<TeamMember> → List<TeamMemberResponseDto> (English)

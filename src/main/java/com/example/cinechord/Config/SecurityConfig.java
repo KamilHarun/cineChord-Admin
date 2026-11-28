@@ -80,6 +80,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/createMessage").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/backstage/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/about/getAbout").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/home-slides").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
 
 

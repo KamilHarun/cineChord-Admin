@@ -1,7 +1,7 @@
 package com.example.cinechord.Service.Impl;
 
-import com.example.cinechord.Config.ContactMapper;
-import com.example.cinechord.Config.WorkMapper;
+import com.example.cinechord.Mapper.ContactMapper;
+import com.example.cinechord.Mapper.WorkMapper;
 import com.example.cinechord.Dto.request.ContactRequestDto;
 import com.example.cinechord.Dto.response.ContactResponseDto;
 import com.example.cinechord.Entity.Contact;
@@ -35,22 +35,17 @@ public class ContactServiceImpl implements ContactService {
     @Transactional
     public String sendMessage(ContactRequestDto contactRequestDto) {
 
-        // 1) DB-ə yazmaq (Olduğu kimi qalır)
         Contact contact = contactMapper.toEntity(contactRequestDto);
         contactRepository.save(contact);
         log.info("Contact saved to DB from: {}", contactRequestDto.getEmail());
 
-        // 2) Mail məlumatlarını hazırlamaq
         String subject = buildSubject(contactRequestDto);
         String content = buildContent(contactRequestDto);
 
-        // Müştərinin emailini ayrıca götürürük
         String customerEmail = contactRequestDto.getEmail();
 
-        // 3) Async qaydada mail göndərmək
         CompletableFuture.runAsync(() -> {
             try {
-                // DÜZƏLİŞ: 4 parametri (customerEmail daxil olmaqla) göndəririk
                 mailService.sendSimpleMail(recipientEmail, subject, content, customerEmail);
 
             } catch (Exception e) {

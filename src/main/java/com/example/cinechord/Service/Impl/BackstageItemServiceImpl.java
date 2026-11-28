@@ -1,6 +1,7 @@
 package com.example.cinechord.Service.Impl;
 
-import com.example.cinechord.Config.BackstageItemMapper;
+import com.example.cinechord.Enum.UploadKind;
+import com.example.cinechord.Mapper.BackstageItemMapper;
 import com.example.cinechord.Dto.request.BackstageItemRequestDto;
 import com.example.cinechord.Dto.response.PublicBackstageItemDto;
 import com.example.cinechord.Dto.request.ReorderBackstageItemsRequestDto;
@@ -20,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -107,7 +107,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
         log.info("Generating R2 upload URL for file: {}", request.getFileName());
 
-        String folder = "VIDEO".equalsIgnoreCase(request.getKind())
+        String folder = request.getKind() == UploadKind.VIDEO
                 ? "backstage/videos/"
                 : "backstage/posters/";
 

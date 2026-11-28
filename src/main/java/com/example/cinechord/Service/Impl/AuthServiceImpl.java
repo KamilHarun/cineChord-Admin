@@ -15,7 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import static com.example.cinechord.Exception.ErrorMessage.USER_NOT_FOUND_EXCEPTION;
+import static com.example.cinechord.Enum.ErrorMessage.USER_NOT_FOUND_EXCEPTION;
 
 @Service
 @RequiredArgsConstructor

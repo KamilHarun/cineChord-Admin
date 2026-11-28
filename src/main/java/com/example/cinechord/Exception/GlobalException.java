@@ -34,7 +34,8 @@ public class GlobalException {
             ServiceNotFoundException.class,
             ContactNotFoundException.class,
             AboutNotFoundException.class,
-            TeamMemberNotFoundException.class
+            TeamMemberNotFoundException.class,
+            HomeSlideNotFoundException.class,
     })
     public ResponseEntity<ErrorResponse> handleResourceNotFound(RuntimeException ex, HttpServletRequest request) {
         log.warn("Resource not found: {}", ex.getMessage());

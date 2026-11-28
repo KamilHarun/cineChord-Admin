@@ -1,6 +1,6 @@
 package com.example.cinechord.Service.Impl;
 
-import com.example.cinechord.Config.AboutMapper;
+import com.example.cinechord.Mapper.AboutMapper;
 import com.example.cinechord.Dto.request.AboutRequestDto;
 import com.example.cinechord.Dto.request.TeamMemberRequestDto;
 import com.example.cinechord.Dto.response.AboutResponseDto;
@@ -8,7 +8,7 @@ import com.example.cinechord.Dto.response.TeamMemberResponseDto;
 import com.example.cinechord.Entity.About;
 import com.example.cinechord.Entity.TeamMember;
 import com.example.cinechord.Exception.AboutNotFoundException;
-import com.example.cinechord.Exception.ErrorMessage;
+import com.example.cinechord.Enum.ErrorMessage;
 import com.example.cinechord.Exception.TeamMemberNotFoundException;
 import com.example.cinechord.Repository.AboutRepository;
 import com.example.cinechord.Repository.TeamMemberRepository;
