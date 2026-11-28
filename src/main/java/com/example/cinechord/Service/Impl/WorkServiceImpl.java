@@ -30,7 +30,6 @@ import static com.example.cinechord.Enum.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
 @RequiredArgsConstructor
 @Slf4j
 public class WorkServiceImpl implements WorkService {
-
     private final WorkRepository workRepository;
     private final WorkMapper workMapper;
     private final CloudinaryService cloudinaryService;
@@ -94,21 +93,21 @@ public class WorkServiceImpl implements WorkService {
             MultipartFile imageFile,
             MultipartFile previewVideoFile
     ) {
-        // Increase the order of all existing works
-        workRepository.increaseAllSortOrders();
+        // Əgər request-də sortOrder verilibsə (məs: 5), həmin sıradan başla; verilməyibsə 1-ci sıraya qoy
+        int targetOrder = (request.getSortOrder() != null && request.getSortOrder() > 0)
+                ? request.getSortOrder()
+                : 1;
 
-        // Create the new work
+        // Hədəf sıradan və ondan böyük olanların sırasını 1 addım aşağı sürüşdür
+        workRepository.shiftSortOrderDown(targetOrder);
+
         Work work = workMapper.toEntity(request);
-
-        // The newly created work always comes first
-        work.setSortOrder(1);
+        work.setSortOrder(targetOrder);
         work.setActive(true);
         work.setShowInGallery(true);
 
-        // Handle image and preview video uploads
         handleFiles(work, imageFile, previewVideoFile);
 
-        // Save the new work
         return workMapper.toDto(workRepository.save(work));
     }
 
@@ -120,11 +119,28 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        // Köhnə video linkini saxlayırıq (əgər dəyişibsə silmək üçün)
         String oldVideoUrl = work.getVideoUrl();
+        Integer oldOrder = work.getSortOrder();
+        Integer newOrder = request.getSortOrder();
+
+        // Sıra dəyişibsə, aralıqdakı elementləri sürüşdür
+        if (newOrder != null && newOrder > 0 && oldOrder != null && !oldOrder.equals(newOrder)) {
+            if (newOrder > oldOrder) {
+                // Məsələn 2-dən 5-ə düşür -> 3, 4, 5-dəkilər 1 vahid yuxarı (-1) qalxır
+                workRepository.shiftUpBetween(oldOrder, newOrder);
+            } else {
+                // Məsələn 5-dən 2-yə qalxır -> 2, 3, 4-dəkilər 1 vahid aşağı (+1) düşür
+                workRepository.shiftDownBetween(newOrder, oldOrder);
+            }
+        }
 
         // 1. Sahələri yenilə
         workMapper.updateEntityFromRequest(request, work);
+
+        // Yeni sortOrder göndərilibsə, hədəf sıranı dəqiq təyin et
+        if (newOrder != null && newOrder > 0) {
+            work.setSortOrder(newOrder);
+        }
 
         // 2. Əgər yeni R2 linki gəlibsə və köhnə fərqlidirsə, köhnəni R2-dən sil
         if (oldVideoUrl != null
@@ -149,11 +165,19 @@ public class WorkServiceImpl implements WorkService {
         Work work = workRepository.findById(id)
                 .orElseThrow(() -> new WorkNotFoundException(WORK_NOT_FOUND_EXCEPTION));
 
-        // Real silmə etmək istəyirsənsə R2-dən də silməlisən:
-        // r2Service.deleteVideo(work.getVideoUrl());
+        Integer deletedOrder = work.getSortOrder();
+        boolean wasActive = work.isActive();
+
 
         work.setActive(false);
-        return workMapper.toDto(workRepository.save(work));
+        Work saved = workRepository.save(work);
+
+        // Aktiv iş deaktiv edilirsə, ondan sonrakıların sırasını 1 vahid yuxarı çək
+        if (wasActive && deletedOrder != null) {
+            workRepository.shiftSortOrderUpAfterDelete(deletedOrder);
+        }
+
+        return workMapper.toDto(saved);
     }
 
     // ===================== HELPER =====================
