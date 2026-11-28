@@ -94,13 +94,21 @@ public class WorkServiceImpl implements WorkService {
             MultipartFile imageFile,
             MultipartFile previewVideoFile
     ) {
+        // Increase the order of all existing works
+        workRepository.increaseAllSortOrders();
+
+        // Create the new work
         Work work = workMapper.toEntity(request);
 
+        // The newly created work always comes first
+        work.setSortOrder(1);
         work.setActive(true);
         work.setShowInGallery(true);
 
+        // Handle image and preview video uploads
         handleFiles(work, imageFile, previewVideoFile);
 
+        // Save the new work
         return workMapper.toDto(workRepository.save(work));
     }
 
