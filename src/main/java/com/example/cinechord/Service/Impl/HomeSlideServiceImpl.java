@@ -59,8 +59,7 @@ public class HomeSlideServiceImpl implements HomeSlideService {
 
         String fileName = UUID.randomUUID() + "-"
                 + request.getFileName().replaceAll("[^A-Za-z0-9._-]", "_");
-        String key = (isVideo ? "home/videos/" : "home/posters/") + fileName;
-
+        String key = (isVideo ? "home-slides/videos/" : "home-slides/posters/") + fileName;
         Map<String, String> result = r2Service.generateUploadUrl(key, contentType);
 
         return UploadUrlResponseDto.builder()

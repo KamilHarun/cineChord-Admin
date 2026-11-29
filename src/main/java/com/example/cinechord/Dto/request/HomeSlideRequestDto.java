@@ -19,11 +19,11 @@ public class HomeSlideRequestDto {
     private String subtitle;
 
     @NotBlank(message = "Poster key is required")
-    @Pattern(regexp = "^home-slides/[A-Za-z0-9._-]+$", message = "Invalid poster key")
+    @Pattern(regexp = "^home-slides/(videos|posters)/[A-Za-z0-9._-]+$", message = "Invalid poster key")
     private String posterKey;
 
     @NotBlank(message = "Video key is required")
-    @Pattern(regexp = "^home-slides/[A-Za-z0-9._-]+$", message = "Invalid video key")
+    @Pattern(regexp = "^home-slides/(videos|posters)/[A-Za-z0-9._-]+$", message = "Invalid video key")
     private String videoKey;
 
     @Min(value = 0, message = "Sort order cannot be negative")
