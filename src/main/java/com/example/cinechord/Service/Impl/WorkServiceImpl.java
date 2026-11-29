@@ -15,10 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -69,18 +66,23 @@ public class WorkServiceImpl implements WorkService {
 
     @Override
     public List<WorkResponseDto> getArchiveWorks() {
-        return workRepository.findAll(Sort.by(Sort.Direction.ASC, "sortOrder")).stream()
+        return workRepository
+                .findByActiveTrue(Sort.by(Sort.Direction.ASC, "sortOrder", "id"))
+                .stream()
                 .map(workMapper::toDto)
                 .toList();
     }
 
     @Override
     public Page<WorkResponseDto> getAllAdminWorks(Pageable pageable) {
-        Page<Work> page = workRepository.findAllByActiveTrue(pageable);
-        List<WorkResponseDto> safeContent = page.getContent()
-                .stream()
-                .map(workMapper::toDto).toList();
-        return new PageImpl<>(safeContent, pageable, page.getTotalElements());
+        Pageable stable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.ASC, "sortOrder", "id")
+        );
+        Page<Work> page = workRepository.findAllByActiveTrue(stable);
+        List<WorkResponseDto> content = page.getContent().stream().map(workMapper::toDto).toList();
+        return new PageImpl<>(content, stable, page.getTotalElements());
     }
 
     // ===================== YAZMA (EVICT) =====================
@@ -122,41 +124,39 @@ public class WorkServiceImpl implements WorkService {
         String oldVideoUrl = work.getVideoUrl();
         Integer oldOrder = work.getSortOrder();
         Integer newOrder = request.getSortOrder();
+        boolean wasActive = work.isActive();
 
-        // Sıra dəyişibsə, aralıqdakı elementləri sürüşdür
-        if (newOrder != null && newOrder > 0 && oldOrder != null && !oldOrder.equals(newOrder)) {
+        if (wasActive && newOrder != null && newOrder > 0 && oldOrder != null && !oldOrder.equals(newOrder)) {
             if (newOrder > oldOrder) {
-                // Məsələn 2-dən 5-ə düşür -> 3, 4, 5-dəkilər 1 vahid yuxarı (-1) qalxır
                 workRepository.shiftUpBetween(oldOrder, newOrder);
             } else {
-                // Məsələn 5-dən 2-yə qalxır -> 2, 3, 4-dəkilər 1 vahid aşağı (+1) düşür
                 workRepository.shiftDownBetween(newOrder, oldOrder);
             }
         }
 
-        // 1. Sahələri yenilə
         workMapper.updateEntityFromRequest(request, work);
 
-        // Yeni sortOrder göndərilibsə, hədəf sıranı dəqiq təyin et
         if (newOrder != null && newOrder > 0) {
             work.setSortOrder(newOrder);
         }
 
-        // 2. Əgər yeni R2 linki gəlibsə və köhnə fərqlidirsə, köhnəni R2-dən sil
+        // Aktiv iş bu yeniləmə ilə deaktiv oldusa, ondan sonrakıları yuxarı çək
+        if (wasActive && !work.isActive() && work.getSortOrder() != null) {
+            workRepository.shiftSortOrderUpAfterDelete(work.getSortOrder());
+        }
+
         if (oldVideoUrl != null
                 && request.getVideoUrl() != null
                 && !oldVideoUrl.equals(request.getVideoUrl())
                 && oldVideoUrl.contains("r2")) {
-
             r2Service.deleteVideo(oldVideoUrl);
         }
 
-        // 3. Şəkil və Preview yüklənməsi
         handleFiles(work, imageFile, previewVideoFile);
 
-        Work updatedWork = workRepository.save(work);
-        return workMapper.toDto(updatedWork);
+        return workMapper.toDto(workRepository.save(work));
     }
+
 
     @Override
     @Transactional

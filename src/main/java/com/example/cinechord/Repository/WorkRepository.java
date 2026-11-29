@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -36,6 +38,8 @@ public interface WorkRepository extends JpaRepository<Work,Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Work w SET w.sortOrder = w.sortOrder - 1 WHERE w.active = true AND w.sortOrder > :deletedOrder")
     void shiftSortOrderUpAfterDelete(@Param("deletedOrder") int deletedOrder);
+
+    List<Work> findByActiveTrue(Sort by);
 }
 
 
