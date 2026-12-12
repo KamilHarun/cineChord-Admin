@@ -1,5 +1,6 @@
 package com.example.cinechord.Dto.response;
 
+import com.example.cinechord.Enum.VideoStatus;
 import com.example.cinechord.Enum.WorkType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,6 +33,8 @@ public class WorkResponseDto {
     private Integer sortOrder;
     private boolean featured;
     private boolean active;
+    private VideoStatus videoStatus;
+    private String videoRenditions;
 
 }
 

@@ -53,6 +53,9 @@ public class AboutServiceImpl implements AboutService {
         if ("az".equalsIgnoreCase(lang)) {
             return aboutMapper.toAboutResponseDtoAz(about);
         }
+        if ("ru".equalsIgnoreCase(lang)) {
+            return aboutMapper.toAboutResponseDtoRu(about);
+        }
         return aboutMapper.toAboutResponseDto(about);
     }
 
@@ -194,6 +197,9 @@ public class AboutServiceImpl implements AboutService {
         if ("az".equalsIgnoreCase(lang)) {
             return aboutMapper.mapTeamMembersAz(teamMembers);
         }
+        if ("ru".equalsIgnoreCase(lang)) {
+            return aboutMapper.mapTeamMembersRu(teamMembers);
+        }
         return aboutMapper.mapTeamMembersEn(teamMembers);
     }
 
@@ -211,10 +217,13 @@ public class AboutServiceImpl implements AboutService {
         TeamMember teamMember = TeamMember.builder()
                 .name(dto.getName())
                 .nameAz(dto.getNameAz())
+                .nameRu(dto.getNameRu())
                 .role(dto.getRole())
                 .roleAz(dto.getRoleAz())
+                .roleRu(dto.getRoleRu())
                 .bio(dto.getBio())
                 .bioAz(dto.getBioAz())
+                .bioRu(dto.getBioRu())
                 .displayOrder(dto.getDisplayOrder() != null ? dto.getDisplayOrder() : 0)
                 .about(about)
                 .build();
@@ -245,10 +254,13 @@ public class AboutServiceImpl implements AboutService {
         // Update text fields
         teamMember.setName(teamMemberRequestDto.getName());
         teamMember.setNameAz(teamMemberRequestDto.getNameAz());
+        teamMember.setNameRu(teamMemberRequestDto.getNameRu());
         teamMember.setRole(teamMemberRequestDto.getRole());
         teamMember.setRoleAz(teamMemberRequestDto.getRoleAz());
+        teamMember.setRoleRu(teamMemberRequestDto.getRoleRu());
         teamMember.setBio(teamMemberRequestDto.getBio());
         teamMember.setBioAz(teamMemberRequestDto.getBioAz());
+        teamMember.setBioRu(teamMemberRequestDto.getBioRu());
 
         if (teamMemberRequestDto.getDisplayOrder() != null) {
             teamMember.setDisplayOrder(teamMemberRequestDto.getDisplayOrder());

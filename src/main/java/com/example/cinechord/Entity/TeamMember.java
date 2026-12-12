@@ -16,14 +16,18 @@ public class TeamMember extends BaseEntity implements Serializable {
 
     private String name;
     private String nameAz;
+    private String nameRu;
 
     private String role;
     private String roleAz;
+    private String roleRu;
 
     @Column(columnDefinition = "TEXT")
     private String bio;
     @Column(columnDefinition = "TEXT")
     private String bioAz;
+    @Column(name = "bio_ru")
+    private String bioRu;
 
     private String imageUrl;
     private Integer displayOrder;

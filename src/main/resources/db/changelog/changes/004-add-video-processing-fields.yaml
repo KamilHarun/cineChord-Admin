@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-video-processing-fields-to-works
+      author: cinechord
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: works
+                columnName: video_status
+      changes:
+        - addColumn:
+            tableName: works
+            columns:
+              - column:
+                  name: video_status
+                  type: VARCHAR(20)
+                  defaultValue: NONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: video_renditions
+                  type: VARCHAR(50)

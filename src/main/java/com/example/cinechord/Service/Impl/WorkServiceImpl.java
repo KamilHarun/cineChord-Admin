@@ -1,6 +1,7 @@
 package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.RestPage;
+import com.example.cinechord.Enum.VideoStatus;
 import com.example.cinechord.Mapper.WorkMapper;
 import com.example.cinechord.Dto.request.WorkRequestDto;
 import com.example.cinechord.Dto.response.WorkResponseDto;
@@ -9,6 +10,7 @@ import com.example.cinechord.Exception.WorkNotFoundException;
 import com.example.cinechord.Repository.WorkRepository;
 import com.example.cinechord.Service.CloudinaryService;
 import com.example.cinechord.Service.R2Service;
+import com.example.cinechord.Service.VideoProducer;
 import com.example.cinechord.Service.WorkService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -31,6 +35,7 @@ public class WorkServiceImpl implements WorkService {
     private final WorkMapper workMapper;
     private final CloudinaryService cloudinaryService;
     private final R2Service r2Service;
+    private final VideoProducer videoProducer;
 
     // ===================== PUBLIC (CACHE) =====================
 
@@ -110,7 +115,18 @@ public class WorkServiceImpl implements WorkService {
 
         handleFiles(work, imageFile, previewVideoFile);
 
-        return workMapper.toDto(workRepository.save(work));
+        // R2 videosudursa, keyfiyyət variantları üçün emal növbəsinə qoyulacaq
+        boolean needsProcessing = isR2Video(work.getVideoUrl());
+        work.setVideoRenditions(null);
+        work.setVideoStatus(needsProcessing ? VideoStatus.PENDING : VideoStatus.NONE);
+
+        Work saved = workRepository.save(work);
+
+        if (needsProcessing) {
+            sendAfterCommit(saved.getId());
+        }
+
+        return workMapper.toDto(saved);
     }
 
     @Override
@@ -154,7 +170,24 @@ public class WorkServiceImpl implements WorkService {
 
         handleFiles(work, imageFile, previewVideoFile);
 
-        return workMapper.toDto(workRepository.save(work));
+        // Video dəyişibsə, köhnə variantlar etibarsızdır: yenidən emal lazımdır
+        boolean videoChanged = request.getVideoUrl() != null
+                && !request.getVideoUrl().equals(oldVideoUrl);
+        boolean needsProcessing = false;
+
+        if (videoChanged) {
+            needsProcessing = isR2Video(work.getVideoUrl());
+            work.setVideoRenditions(null);
+            work.setVideoStatus(needsProcessing ? VideoStatus.PENDING : VideoStatus.NONE);
+        }
+
+        Work saved = workRepository.save(work);
+
+        if (needsProcessing) {
+            sendAfterCommit(saved.getId());
+        }
+
+        return workMapper.toDto(saved);
     }
 
 
@@ -181,6 +214,35 @@ public class WorkServiceImpl implements WorkService {
     }
 
     // ===================== HELPER =====================
+
+    private boolean isR2Video(String url) {
+        return url != null && !url.isBlank() && url.contains("r2");
+    }
+
+    // Mesaj yalnız DB transaction commit olandan SONRA göndərilir.
+    // Əks halda consumer işi görəndə Work hələ bazada olmaya bilər.
+    private void sendAfterCommit(Long workId) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    safeSend(workId);
+                }
+            });
+        } else {
+            safeSend(workId);
+        }
+    }
+
+    // RabbitMQ əlçatmaz olsa belə iş artıq saxlanılıb: sorğu uğursuz olmasın.
+    // Status PENDING qalır və sonradan yenidən emal edilə bilər.
+    private void safeSend(Long workId) {
+        try {
+            videoProducer.send(workId);   // <- ".send" əlavə olunmalıdır
+        } catch (Exception e) {
+            log.error("Video mesajı göndərilmədi (workId={}). Status PENDING qalır.", workId, e);
+        }
+    }
 
     private void handleFiles(Work work, MultipartFile image, MultipartFile previewVideo) {
 

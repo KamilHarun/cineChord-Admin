@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-ru-fields-to-about
+      author: kamil
+      changes:
+        - addColumn:
+            tableName: about_page
+            columns:
+              - column:
+                  name: main_title_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: sub_title_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: who_we_are_text_ru
+                  type: TEXT
+              - column:
+                  name: our_mission_text_ru
+                  type: TEXT
+              - column:
+                  name: our_approach_text_ru
+                  type: TEXT
+              - column:
+                  name: address_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: why_title_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: why_description_ru
+                  type: TEXT
+
+  - changeSet:
+      id: 003-add-ru-fields-to-team-members
+      author: kamil
+      changes:
+        - addColumn:
+            tableName: team_members
+            columns:
+              - column:
+                  name: name_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: role_ru
+                  type: VARCHAR(255)
+              - column:
+                  name: bio_ru
+                  type: TEXT

@@ -1,4 +1,5 @@
-port: ${PORT:8080}
+server:
+  port: ${PORT:8080}
 
 spring:
   application:
@@ -30,6 +31,18 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:cinechordadminguest}
+    password: ${RABBITMQ_PASSWORD:cinechordadminguestpass}
+    listener:
+      simple:
+        prefetch: 1
+        concurrency: 1
+        max-concurrency: 1
+        default-requeue-rejected: false
 
   servlet:
     multipart:
@@ -85,12 +98,13 @@ application:
     bucket-name: ${R2_BUCKET_NAME}
     public-url: ${R2_PUBLIC_URL}
 
+  video:
+    ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${FFPROBE_PATH:ffprobe}
+    timeout-minutes: 20
+
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-
-logging:
-  level:
-    org.springframework.web: DEBUG

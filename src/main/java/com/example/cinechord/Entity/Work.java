@@ -1,5 +1,6 @@
 package com.example.cinechord.Entity;
 
+import com.example.cinechord.Enum.VideoStatus;
 import com.example.cinechord.Enum.WorkType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -31,6 +32,14 @@ public class Work extends BaseEntity {
     private String videoUrl;         // Əsas video
     private String thumbnailUrl;     // Videonun ilk kadrı (.jpg)
     private String previewVideoUrl;  // Hover preview üçün (opsional)
+
+    //VIDEO
+    @Enumerated(EnumType.STRING)
+    @Column(name = "video_status" , nullable = false , length = 20)
+    private VideoStatus videoStatus;
+    @Column(name = "video_renditions" , nullable = false , length = 20)
+    private String videoRenditions;
+
 
     private String location;
     private String agency;

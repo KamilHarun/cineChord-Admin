@@ -1,6 +1,7 @@
 package com.example.cinechord.Repository;
 
 import com.example.cinechord.Entity.Work;
+import com.example.cinechord.Enum.VideoStatus;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -40,6 +42,15 @@ public interface WorkRepository extends JpaRepository<Work,Long> {
     void shiftSortOrderUpAfterDelete(@Param("deletedOrder") int deletedOrder);
 
     List<Work> findByActiveTrue(Sort by);
+    @Modifying
+    @Transactional
+    @Query("update Work w set w.videoStatus = :status, w.videoRenditions = :renditions where w.id = :id")
+    int updateVideoStatus(@Param("id") Long id,
+                          @Param("status") VideoStatus status,
+                          @Param("renditions") String renditions);
+
+    List<Work> findByVideoStatusIn(Collection<VideoStatus> statuses);
+
 }
 
 
