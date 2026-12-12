@@ -19,8 +19,19 @@ public class VideoConsumer {
 
     @RabbitListener(queues = VideoQueueConfig.VIDEO_QUEUE)
     public void receive(VideoProcessMessage message) {
-        log.info("Video mesajı alındı: workId={}", message.workId());
-        videoProcessingService.process(message.workId());
+        String videoKey = message.videoKey();
+        if (videoKey != null && !videoKey.isBlank()) {
+            log.info("Message received: " + videoKey);
+            videoProcessingService.processKey(videoKey);
+        }
+        else if (message.workId() != null) {
+            log.info("Message recieved for work: " + message.workId() + "");
+            videoProcessingService.process(message.workId());
+        }
+        else {
+            log.warn("Invalid message received: " + message);
+        }
+
     }
 }
 

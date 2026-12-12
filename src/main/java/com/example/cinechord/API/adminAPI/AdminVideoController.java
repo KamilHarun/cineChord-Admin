@@ -1,7 +1,11 @@
 package com.example.cinechord.API.adminAPI;
 
+import com.example.cinechord.Entity.BackstageItem;
+import com.example.cinechord.Entity.HomeSlide;
 import com.example.cinechord.Entity.Work;
 import com.example.cinechord.Enum.VideoStatus;
+import com.example.cinechord.Repository.BackstageItemRepository;
+import com.example.cinechord.Repository.HomeSlideRepository;
 import com.example.cinechord.Repository.WorkRepository;
 import com.example.cinechord.Service.R2Service;
 import com.example.cinechord.Service.VideoProducer;
@@ -11,8 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Köhnə videolar üçün variantları əl ilə başlatmaq (bir dəfəlik) və xəta olanları təkrarlamaq.
@@ -25,6 +31,8 @@ public class AdminVideoController {
     private final WorkRepository workRepository;
     private final VideoProducer videoProducer;
     private final R2Service r2Service;
+    private final HomeSlideRepository homeSlideRepository;
+    private final BackstageItemRepository backstageItemRepository;
 
     /** Tək iş üçün variantları yenidən hazırla. */
     @PostMapping("/{workId}/process")
@@ -51,5 +59,22 @@ public class AdminVideoController {
             count++;
         }
         return ResponseEntity.accepted().body(Map.of("queued", count));
+    }
+
+    @PostMapping("/process-others")
+    public ResponseEntity<Map<String, Object>> processOthers() {
+        Set<String> keys = new LinkedHashSet<>();
+        for (HomeSlide s : homeSlideRepository.findAllByOrderBySortOrderAsc()) {
+            addKey(keys, s.getVideoKey());
+        }
+        for (BackstageItem b : backstageItemRepository.findAllByOrderBySortOrderAsc()) {
+            addKey(keys, b.getVideoKey());
+        }
+        keys.forEach(videoProducer::sendVideoKey);
+        return ResponseEntity.accepted().body(Map.of("queued", keys.size(), "keys", keys));
+    }
+
+    private void addKey(Set<String> keys, String key) {
+        if (key != null && !key.isBlank()) keys.add(key);
     }
 }

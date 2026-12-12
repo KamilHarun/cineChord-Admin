@@ -12,6 +12,7 @@ import com.example.cinechord.Entity.BackstageItem;
 import com.example.cinechord.Repository.BackstageItemRepository;
 import com.example.cinechord.Service.BackstageItemService;
 import com.example.cinechord.Service.R2Service;
+import com.example.cinechord.Service.VideoProducer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -33,13 +35,14 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     private final BackstageItemRepository backstageItemRepository;
     private final R2Service r2Service;
     private final BackstageItemMapper backstageItemMapper;
+    private final VideoProducer videoProducer;
 
     @Override
     @Transactional(readOnly = true)
     public List<BackstageItemResponseDto> getAll() {
 
         log.info("Backstage items fetched");
-       return backstageItemRepository.findAllByOrderBySortOrderAsc()
+        return backstageItemRepository.findAllByOrderBySortOrderAsc()
                 .stream()
                 .map(backstageItemMapper::toResponseDto)
                 .toList();
@@ -53,11 +56,13 @@ public class BackstageItemServiceImpl implements BackstageItemService {
 
                 new RuntimeException("Backstage Item not found"));
 
-       return backstageItemMapper.toResponseDto(byId);
+        return backstageItemMapper.toResponseDto(byId);
 
     }
 
     @Override
+    @Transactional
+    @CacheEvict(value = "backstage-public", allEntries = true)
     public void reorder(ReorderBackstageItemsRequestDto request) {
 
         log.info("Reordering backstage items");
@@ -78,8 +83,9 @@ public class BackstageItemServiceImpl implements BackstageItemService {
         log.info("Backstage item deleted");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Backstage Item not found"));
+        String videoKey = byId.getVideoKey();
         backstageItemRepository.deleteById(id);
-
+        deleteRenditionsQuietly(videoKey);
     }
 
     @Override
@@ -88,8 +94,11 @@ public class BackstageItemServiceImpl implements BackstageItemService {
         log.info("Backstage item updated");
         BackstageItem byId = backstageItemRepository.findById(id).orElseThrow(()->
                 new RuntimeException("Backstage Item not found"));
+        String oldKey = byId.getVideoKey();
         backstageItemMapper.updateEntity(request, byId);
-        return backstageItemMapper.toResponseDto(backstageItemRepository.save(byId));
+        BackstageItem saved = backstageItemRepository.save(byId);
+        onVideoChanged(oldKey, saved.getVideoKey());
+        return backstageItemMapper.toResponseDto(saved);
     }
 
     @Override
@@ -99,6 +108,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
         BackstageItem entity = backstageItemMapper.toEntity(request);
         backstageItemRepository.save(entity);
         log.info("Backstage item saved");
+        onVideoChanged(null, entity.getVideoKey());
         return backstageItemMapper.toResponseDto(entity);
     }
 
@@ -125,6 +135,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
     }
 
     @Override
+    @CacheEvict(value = "backstage-public", allEntries = true)
     public BackstageItemResponseDto updatePublished(
             Long id,
             boolean published
@@ -158,6 +169,24 @@ public class BackstageItemServiceImpl implements BackstageItemService {
                         .posterUrl(r2PublicUrl + "/" + item.getPosterKey())
                         .build())
                 .toList();
+    }
+
+    /** Video açarı dəyişibsə: köhnə variantları sil, yenisini emala göndər. */
+    private void onVideoChanged(String oldKey, String newKey) {
+        if (Objects.equals(oldKey, newKey)) return;
+        deleteRenditionsQuietly(oldKey);
+        if (newKey != null && !newKey.isBlank()) {
+            videoProducer.sendVideoKey(newKey);
+        }
+    }
+
+    private void deleteRenditionsQuietly(String key) {
+        if (key == null || key.isBlank()) return;
+        try {
+            r2Service.deleteRenditions(key);
+        } catch (Exception e) {
+            log.warn("Video variantları silinmədi: key={}", key, e);
+        }
     }
 
     private BackstageItem findItemById(Long id) {

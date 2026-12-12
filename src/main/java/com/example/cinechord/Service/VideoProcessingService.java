@@ -28,7 +28,9 @@ import java.util.stream.Stream;
  * və eyni qovluğa  ad_1080p.mp4, ad_720p.mp4 ...  adı ilə yükləyir.
  * Saytdakı quality.js bu faylları avtomatik tapır.
  *
- * Bu metod SİNXRONDUR: onu RabbitMQ consumer-i (VideoConsumer) çağırır.
+ * Bu metodlar SİNXRONDUR: onları RabbitMQ consumer-i (VideoConsumer) çağırır.
+ *  - process(workId)  : Works (status DB-yə yazılır)
+ *  - processKey(key)  : HomeSlide, Backstage və s. (yalnız R2 açarı, status yoxdur)
  */
 @Service
 @Slf4j
@@ -56,6 +58,8 @@ public class VideoProcessingService {
             360, new int[]{700, 64}
     );
 
+    // ===================== Works =====================
+
     public void process(Long workId) {
         Work work = workRepository.findById(workId).orElse(null);
         if (work == null) {
@@ -76,21 +80,7 @@ public class VideoProcessingService {
 
         try {
             dir = Files.createTempDirectory("cc-video-");
-            Path src = dir.resolve("source");
-            r2Service.downloadToFile(key, src);
-
-            int shortSide = probeShortSide(src);
-            List<Integer> done = new ArrayList<>();
-
-            for (int h : R2Service.RENDITION_HEIGHTS) {
-                if (h > shortSide) continue;           // orijinaldan böyük variant yaratmırıq
-                Path out = dir.resolve("out_" + h + "p.mp4");
-                transcode(src, out, h, dir);
-                r2Service.uploadFile(r2Service.renditionKey(key, h), out, "video/mp4");
-                Files.deleteIfExists(out);
-                done.add(h);
-                log.info("[video] work={} {}p hazırdır", workId, h);
-            }
+            List<Integer> done = generateRenditions(key, dir, "work=" + workId);
 
             // Emal zamanı admin videonu dəyişibsə: köhnə variantları təmizlə, statusa toxunma
             Work current = workRepository.findById(workId).orElse(null);
@@ -110,6 +100,51 @@ public class VideoProcessingService {
         } finally {
             deleteRecursively(dir);
         }
+    }
+
+    // ===================== HomeSlide / Backstage (açarla) =====================
+
+    public void processKey(String key) {
+        if (key == null || key.isBlank()) {
+            log.warn("[video] boş açar, mesaj atlandı");
+            return;
+        }
+
+        Path dir = null;
+        log.info("[video] emal başladı: key={}", key);
+        try {
+            dir = Files.createTempDirectory("cc-video-");
+            List<Integer> done = generateRenditions(key, dir, "key=" + key);
+            String joined = done.stream().map(String::valueOf).collect(Collectors.joining(","));
+            log.info("[video] emal bitdi: key={} variantlar=[{}]", key, joined);
+        } catch (Exception e) {
+            // exception atmırıq: yoxsa RabbitMQ mesajı sonsuz təkrar göndərər
+            log.error("[video] emal xətası: key={}", key, e);
+        } finally {
+            deleteRecursively(dir);
+        }
+    }
+
+    // ===================== ortaq =====================
+
+    /** Yükləyir, variantları hazırlayır, R2-yə yükləyir. Hazır olan hündürlükləri qaytarır. */
+    private List<Integer> generateRenditions(String key, Path dir, String label) throws Exception {
+        Path src = dir.resolve("source");
+        r2Service.downloadToFile(key, src);
+
+        int shortSide = probeShortSide(src);
+        List<Integer> done = new ArrayList<>();
+
+        for (int h : R2Service.RENDITION_HEIGHTS) {
+            if (h > shortSide) continue;           // orijinaldan böyük variant yaratmırıq
+            Path out = dir.resolve("out_" + h + "p.mp4");
+            transcode(src, out, h, dir);
+            r2Service.uploadFile(r2Service.renditionKey(key, h), out, "video/mp4");
+            Files.deleteIfExists(out);
+            done.add(h);
+            log.info("[video] {} {}p hazırdır", label, h);
+        }
+        return done;
     }
 
     // ===================== ffprobe / ffmpeg =====================

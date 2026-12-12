@@ -17,7 +17,12 @@ public class VideoProducer {
 
     public void send(Long workId) {
         // default exchange: routing key = queue adı
-        rabbitTemplate.convertAndSend(VideoQueueConfig.VIDEO_QUEUE, new VideoProcessMessage(workId));
+        rabbitTemplate.convertAndSend(VideoQueueConfig.VIDEO_QUEUE, VideoProcessMessage.forWork(workId));
         log.info("Video emal mesajı göndərildi: workId={}", workId);
     }
+
+    public void sendVideoKey(String videoKey) {
+        rabbitTemplate.convertAndSend(VideoQueueConfig.VIDEO_QUEUE, VideoProcessMessage.forKey(videoKey));
+    }
+
 }

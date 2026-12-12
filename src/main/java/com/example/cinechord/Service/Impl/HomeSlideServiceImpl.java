@@ -11,10 +11,10 @@ import com.example.cinechord.Exception.BadRequestException;
 import com.example.cinechord.Enum.ErrorMessage;
 import com.example.cinechord.Exception.HomeSlideNotFoundException;
 import com.example.cinechord.Mapper.HomeSlideMapper;
-import com.example.cinechord.Mapper.ServiceMapper;
 import com.example.cinechord.Repository.HomeSlideRepository;
 import com.example.cinechord.Service.HomeSlideService;
 import com.example.cinechord.Service.R2Service;
+import com.example.cinechord.Service.VideoProducer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -42,6 +43,7 @@ public class HomeSlideServiceImpl implements HomeSlideService {
     private final HomeSlideRepository homeSlideRepository;
     private final R2Service r2Service;
     private final HomeSlideMapper homeSlideMapper;
+    private final VideoProducer videoProducer;
 
     @Override
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -97,18 +99,25 @@ public class HomeSlideServiceImpl implements HomeSlideService {
                             .orElse(0));
         }
 
+        HomeSlide saved = homeSlideRepository.save(entity);
+        onVideoChanged(null, saved.getVideoKey());
+
         log.info("Home slide created");
-        return toDto(homeSlideRepository.save(entity));
+        return toDto(saved);
     }
 
     @Override
     @CacheEvict(value = "home-public", allEntries = true)
     public HomeSlideResponseDto update(Long id, HomeSlideRequestDto request) {
         HomeSlide entity = findItemById(id);
+        String oldKey = entity.getVideoKey();
         homeSlideMapper.updateEntity(request, entity);
 
+        HomeSlide saved = homeSlideRepository.save(entity);
+        onVideoChanged(oldKey, saved.getVideoKey());
+
         log.info("Home slide updated");
-        return toDto(homeSlideRepository.save(entity));
+        return toDto(saved);
     }
 
     @Override
@@ -135,7 +144,10 @@ public class HomeSlideServiceImpl implements HomeSlideService {
     @Override
     @CacheEvict(value = "home-public", allEntries = true)
     public void delete(Long id) {
-        homeSlideRepository.delete(findItemById(id));
+        HomeSlide slide = findItemById(id);
+        String videoKey = slide.getVideoKey();
+        homeSlideRepository.delete(slide);
+        deleteRenditionsQuietly(videoKey);
         log.info("Home slide deleted");
     }
 
@@ -150,6 +162,24 @@ public class HomeSlideServiceImpl implements HomeSlideService {
     }
 
     /* ---------- helpers ---------- */
+
+    /** Video açarı dəyişibsə: köhnə variantları sil, yenisini emala göndər. */
+    private void onVideoChanged(String oldKey, String newKey) {
+        if (Objects.equals(oldKey, newKey)) return;
+        deleteRenditionsQuietly(oldKey);
+        if (newKey != null && !newKey.isBlank()) {
+            videoProducer.sendVideoKey(newKey);
+        }
+    }
+
+    private void deleteRenditionsQuietly(String key) {
+        if (key == null || key.isBlank()) return;
+        try {
+            r2Service.deleteRenditions(key);
+        } catch (Exception e) {
+            log.warn("Video variantları silinmədi: key={}", key, e);
+        }
+    }
 
     private HomeSlide findItemById(Long id) {
         return homeSlideRepository.findById(id).orElseThrow(() ->
