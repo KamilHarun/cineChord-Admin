@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonIgnoreProperties(value = {"pageable"}, ignoreUnknown = true)
 public class RestPage<T> extends PageImpl<T> {
 
     // Redis-dən oxuyanda Jackson bunu istifadə edir
