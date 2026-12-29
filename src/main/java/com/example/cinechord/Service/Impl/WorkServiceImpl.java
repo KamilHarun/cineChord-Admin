@@ -2,6 +2,7 @@ package com.example.cinechord.Service.Impl;
 
 import com.example.cinechord.Config.RestPage;
 import com.example.cinechord.Enum.VideoStatus;
+import com.example.cinechord.Enum.WorkGroup;
 import com.example.cinechord.Mapper.WorkMapper;
 import com.example.cinechord.Dto.request.WorkRequestDto;
 import com.example.cinechord.Dto.response.WorkResponseDto;
@@ -37,7 +38,28 @@ public class WorkServiceImpl implements WorkService {
     private final R2Service r2Service;
     private final VideoProducer videoProducer;
 
+    // Qalereya həmişə eyni sabit sıra ilə qaytarılır: sortOrder, sonra id (səhifələr arasında iş atlanmasın/təkrarlanmasın)
+    private static final Sort GALLERY_SORT = Sort.by(Sort.Direction.ASC, "sortOrder", "id");
+
     // ===================== PUBLIC (CACHE) =====================
+
+    /**
+     * Works səhifəsi: tab (ALL/FILMS/COMMERCIAL/CLIPS) serverdə filtrlənir, səhifələmə də filtrlənmiş siyahıya görədir.
+     * Cache açarında yalnız tab, səhifə nömrəsi və ölçü var (müştərinin sort göndərməsi cache-i şişirməsin).
+     */
+    @Override
+    @Cacheable(value = "works",
+            key = "'gallery:' + (#group == null ? 'ALL' : #group.name()) + ':' + #pageable.pageNumber + ':' + #pageable.pageSize")
+    public Page<WorkResponseDto> getGalleryWorks(WorkGroup group, Pageable pageable) {
+        Pageable stable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), GALLERY_SORT);
+
+        Page<Work> page = (group == null || group == WorkGroup.ALL)
+                ? workRepository.findByActiveTrueAndShowInGalleryTrue(stable)
+                : workRepository.findByActiveTrueAndShowInGalleryTrueAndCategoryIn(group.types(), stable);
+
+        List<WorkResponseDto> content = page.getContent().stream().map(workMapper::toDto).toList();
+        return new RestPage<>(content, stable, page.getTotalElements());
+    }
 
     @Override
     @Cacheable(value = "works",
@@ -111,7 +133,7 @@ public class WorkServiceImpl implements WorkService {
         Work work = workMapper.toEntity(request);
         work.setSortOrder(targetOrder);
         work.setActive(true);
-        work.setShowInGallery(true);
+        work.setShowInGallery(request.getShowInGallery() == null || request.getShowInGallery());
 
         handleFiles(work, imageFile, previewVideoFile);
 
@@ -142,6 +164,10 @@ public class WorkServiceImpl implements WorkService {
         Integer newOrder = request.getSortOrder();
         boolean wasActive = work.isActive();
 
+        // Formadan boş video URL gələrsə mövcud video QORUNUR (təsadüfən silinməsin)
+        String requestedVideoUrl = request.getVideoUrl();
+        boolean videoUrlBlank = requestedVideoUrl == null || requestedVideoUrl.isBlank();
+
         if (wasActive && newOrder != null && newOrder > 0 && oldOrder != null && !oldOrder.equals(newOrder)) {
             if (newOrder > oldOrder) {
                 workRepository.shiftUpBetween(oldOrder, newOrder);
@@ -151,6 +177,7 @@ public class WorkServiceImpl implements WorkService {
         }
 
         workMapper.updateEntityFromRequest(request, work);
+        work.setVideoUrl(videoUrlBlank ? oldVideoUrl : requestedVideoUrl.trim());
 
         if (newOrder != null && newOrder > 0) {
             work.setSortOrder(newOrder);
@@ -161,21 +188,19 @@ public class WorkServiceImpl implements WorkService {
             workRepository.shiftSortOrderUpAfterDelete(work.getSortOrder());
         }
 
-        if (oldVideoUrl != null
-                && request.getVideoUrl() != null
-                && !oldVideoUrl.equals(request.getVideoUrl())
-                && oldVideoUrl.contains("r2")) {
-            r2Service.deleteVideo(oldVideoUrl);
+        // Video yalnız dolu və FƏRQLİ link gələndə dəyişmiş sayılır
+        boolean videoChanged = !videoUrlBlank && !work.getVideoUrl().equals(oldVideoUrl);
+
+        // Köhnə video və bütün keyfiyyət variantları yalnız transaction UĞURLA bitəndən sonra silinir
+        if (videoChanged && isR2Video(oldVideoUrl)) {
+            runAfterCommit(() -> r2Service.deleteVideoAndRenditions(oldVideoUrl));
         }
 
         handleFiles(work, imageFile, previewVideoFile);
 
-        // Video dəyişibsə, köhnə variantlar etibarsızdır: yenidən emal lazımdır
-        boolean videoChanged = request.getVideoUrl() != null
-                && !request.getVideoUrl().equals(oldVideoUrl);
         boolean needsProcessing = false;
-
         if (videoChanged) {
+            // Köhnə variantlar etibarsızdır: yeni video üçün yenidən emal lazımdır
             needsProcessing = isR2Video(work.getVideoUrl());
             work.setVideoRenditions(null);
             work.setVideoStatus(needsProcessing ? VideoStatus.PENDING : VideoStatus.NONE);
@@ -215,33 +240,36 @@ public class WorkServiceImpl implements WorkService {
 
     // ===================== HELPER =====================
 
+    // Yalnız bizim R2 public linki (təsadüfən "r2" sözü olan başqa link sayılmır)
     private boolean isR2Video(String url) {
-        return url != null && !url.isBlank() && url.contains("r2");
+        return r2Service.isR2Url(url);
+    }
+
+    // Kodu DB transaction commit olandan SONRA işlədir; xəta sorğunu pozmur
+    private void runAfterCommit(Runnable task) {
+        Runnable safe = () -> {
+            try {
+                task.run();
+            } catch (Exception e) {
+                log.error("Commit-dən sonrakı əməliyyat uğursuz oldu", e);
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    safe.run();
+                }
+            });
+        } else {
+            safe.run();
+        }
     }
 
     // Mesaj yalnız DB transaction commit olandan SONRA göndərilir.
     // Əks halda consumer işi görəndə Work hələ bazada olmaya bilər.
     private void sendAfterCommit(Long workId) {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    safeSend(workId);
-                }
-            });
-        } else {
-            safeSend(workId);
-        }
-    }
-
-    // RabbitMQ əlçatmaz olsa belə iş artıq saxlanılıb: sorğu uğursuz olmasın.
-    // Status PENDING qalır və sonradan yenidən emal edilə bilər.
-    private void safeSend(Long workId) {
-        try {
-            videoProducer.send(workId);   // <- ".send" əlavə olunmalıdır
-        } catch (Exception e) {
-            log.error("Video mesajı göndərilmədi (workId={}). Status PENDING qalır.", workId, e);
-        }
+        runAfterCommit(() -> videoProducer.send(workId));
     }
 
     private void handleFiles(Work work, MultipartFile image, MultipartFile previewVideo) {

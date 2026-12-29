@@ -38,5 +38,7 @@ public class WorkRequestDto {
     private Integer sortOrder;
     private boolean featured;
     private boolean active;
-}
 
+    // null = dəyişmə (admin formu göndərmirsə qalereya statusu pozulmasın)
+    private Boolean showInGallery;
+}

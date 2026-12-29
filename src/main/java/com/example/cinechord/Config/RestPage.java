@@ -9,6 +9,11 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
+/**
+ * Redis cache-də saxlanılan səhifə.
+ * "pageable" adı ilə ignore olunur: Jackson PageRequest-i qura bilmir, Pageable isə number/size-dan yenidən qurulur.
+ * Qalan artıq sahələr (first, last, sort, ...) ignoreUnknown ilə atlanır.
+ */
 @JsonIgnoreProperties(value = {"pageable"}, ignoreUnknown = true)
 public class RestPage<T> extends PageImpl<T> {
 
@@ -18,7 +23,7 @@ public class RestPage<T> extends PageImpl<T> {
                     @JsonProperty("number") int number,
                     @JsonProperty("size") int size,
                     @JsonProperty("totalElements") long totalElements) {
-        super(content, PageRequest.of(number, Math.max(size, 1)), totalElements);
+        super(content, PageRequest.of(Math.max(number, 0), Math.max(size, 1)), totalElements);
     }
 
     // Service-də yaratmaq üçün

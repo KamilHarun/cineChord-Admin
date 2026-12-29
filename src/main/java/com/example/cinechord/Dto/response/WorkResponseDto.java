@@ -7,8 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @Data
 @Builder
 @AllArgsConstructor
@@ -33,8 +31,8 @@ public class WorkResponseDto {
     private Integer sortOrder;
     private boolean featured;
     private boolean active;
+    private boolean showInGallery;
     private VideoStatus videoStatus;
     private String videoRenditions;
 
 }
-
