@@ -3,7 +3,6 @@ package com.example.cinechord.Entity;
 import com.example.cinechord.Config.StringListConverter;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +15,7 @@ import java.util.List;
 @Builder
 @Table(name = "services")
 public class Service extends BaseEntity {
+
     @Column(nullable = false)
     private String title;
 
@@ -30,8 +30,9 @@ public class Service extends BaseEntity {
     @Column(name = "description_az", columnDefinition = "TEXT")
     private String descriptionAz;
 
-    // VIDEO
+    // VIDEO (R2 / Cloudinary tam ünvanı)
 
+    @Column(name = "video_url", length = 1024)
     private String videoUrl;
 
     // BULLET POINTS
@@ -58,4 +59,3 @@ public class Service extends BaseEntity {
     @Builder.Default
     private List<String> processStepsAz = new ArrayList<>();
 }
-

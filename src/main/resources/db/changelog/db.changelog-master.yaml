@@ -7,4 +7,6 @@ databaseChangeLog:
       file: db/changelog/changes/003-add-ru-language-fields.yaml
   - include:
       file: db/changelog/changes/004-add-video-processing-fields.yaml
+  - include:
+      file: db/changelog/changes/005-add-video-processing-fields.yaml
 
