@@ -8,7 +8,7 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/004-add-video-processing-fields.yaml
   - include:
-      file: db/changelog/changes/005-add-video-processing-fields.yaml
+      file: db/changelog/changes/005-service-video-url-length.yaml
   - include:
-      file: db/changelog/changes/006-add-video-processing-fields.yaml
+      file: db/changelog/changes/006-team-member-bio-ru-text.yaml
 

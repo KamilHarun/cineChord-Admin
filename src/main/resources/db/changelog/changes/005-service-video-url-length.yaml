@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
-      id: 006-service-video-url-length
-      author: cinechord
+      id: 005-service-video-url-length
+      author: kamil
       comment: services.video_url 255 -> 1024 (uzun R2/Cloudinary ünvanları üçün)
       preConditions:
         - onFail: MARK_RAN
