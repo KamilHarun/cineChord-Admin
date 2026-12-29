@@ -15,7 +15,9 @@ import org.springframework.data.domain.Sort;
 // Spring-in öz @Transactional-ı: readOnly dəstəkləyir (jakarta versiyası dəstəkləmir)
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.example.cinechord.Enum.ErrorMessage.SERVICE_NOT_FOUND_EXCEPTION;
 
@@ -49,7 +51,7 @@ public class ServicesServiceImpl implements ServicesService {
                 .map(service -> isAz
                         ? serviceMapper.toAzDto(service)
                         : serviceMapper.toEnDto(service))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     // readOnly transaction: lazy kolleksiyalar (bullet/process) açıq transaction daxilində oxunur
@@ -58,7 +60,7 @@ public class ServicesServiceImpl implements ServicesService {
     public List<ServiceResponseDto> getAllServicesForAdmin() {
         return serviceRepository.findAll(DEFAULT_SORT).stream()
                 .map(serviceMapper::toDto)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override

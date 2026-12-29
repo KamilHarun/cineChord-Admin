@@ -24,7 +24,9 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.example.cinechord.Enum.ErrorMessage.WORK_NOT_FOUND_EXCEPTION;
 
@@ -57,7 +59,9 @@ public class WorkServiceImpl implements WorkService {
                 ? workRepository.findByActiveTrueAndShowInGalleryTrue(stable)
                 : workRepository.findByActiveTrueAndShowInGalleryTrueAndCategoryIn(group.types(), stable);
 
-        List<WorkResponseDto> content = page.getContent().stream().map(workMapper::toDto).toList();
+        List<WorkResponseDto> content = page.getContent().stream()
+                .map(workMapper::toDto)
+                .collect(Collectors.toCollection(ArrayList::new));
         return new RestPage<>(content, stable, page.getTotalElements());
     }
 
@@ -97,7 +101,7 @@ public class WorkServiceImpl implements WorkService {
                 .findByActiveTrue(Sort.by(Sort.Direction.ASC, "sortOrder", "id"))
                 .stream()
                 .map(workMapper::toDto)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override

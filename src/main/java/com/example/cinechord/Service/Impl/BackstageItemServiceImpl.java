@@ -21,12 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -51,7 +47,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
         return backstageItemRepository.findAllByOrderBySortOrderAsc()
                 .stream()
                 .map(backstageItemMapper::toResponseDto)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override
@@ -162,7 +158,7 @@ public class BackstageItemServiceImpl implements BackstageItemService {
                         .videoUrl(base + "/" + item.getVideoKey())
                         .posterUrl(base + "/" + item.getPosterKey())
                         .build())
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     /** Video açarı dəyişibsə: köhnə variantları sil, yenisini emala göndər. */

@@ -24,9 +24,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -166,7 +168,7 @@ public class AboutServiceImpl implements AboutService {
                 .sorted(Comparator.comparing(
                                 (TeamMember m) -> m.getDisplayOrder() == null ? 0 : m.getDisplayOrder())
                         .thenComparing(TeamMember::getId))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
 
         if ("az".equalsIgnoreCase(lang)) return aboutMapper.mapTeamMembersAz(members);
         if ("ru".equalsIgnoreCase(lang)) return aboutMapper.mapTeamMembersRu(members);
