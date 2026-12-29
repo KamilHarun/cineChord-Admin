@@ -1,11 +1,9 @@
 package com.example.cinechord.Dto.response;
 
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -15,42 +13,45 @@ import java.util.List;
 @Builder
 public class AboutResponseDto {
 
+    // EN (public API-də ?lang=az/ru olanda bu sahələrə həmin dilin mətni yazılır)
     private String mainTitle;
-    private String mainTitleAz;
-
     private String subTitle;
-    private String subTitleAz;
-
-    @Column(columnDefinition = "TEXT")
     private String whoWeAreText;
-
-    @Column(columnDefinition = "TEXT")
-    private String whoWeAreTextAz;
-
-    @Column(columnDefinition = "TEXT")
     private String ourMissionText;
-
-    @Column(columnDefinition = "TEXT")
-    private String ourMissionTextAz;
-    @Column(columnDefinition = "TEXT")
     private String ourApproachText;
-
-    @Column(columnDefinition = "TEXT")
-    private String ourApproachTextAz;
     private String address;
+    private String whyTitle;
+    private String whyDescription;
+
+    // AZ (admin paneli redaktə üçün bunları oxuyur)
+    private String mainTitleAz;
+    private String subTitleAz;
+    private String whoWeAreTextAz;
+    private String ourMissionTextAz;
+    private String ourApproachTextAz;
     private String addressAz;
+    private String whyTitleAz;
+    private String whyDescriptionAz;
+
+    // RU: əvvəl response-da yox idi, ona görə admin RU xanalarını həmişə boş görürdü
+    // və hər "Saxla" RU məzmununu silirdi
+    private String mainTitleRu;
+    private String subTitleRu;
+    private String whoWeAreTextRu;
+    private String ourMissionTextRu;
+    private String ourApproachTextRu;
+    private String addressRu;
+    private String whyTitleRu;
+    private String whyDescriptionRu;
+
+    // Ümumi
     private String email;
     private String phone;
     private String videoUrl;
-    // ✅ Why CineChord - sadəcə media
+
+    // Why CineChord media
     private String whyMediaUrl;
     private String whyMediaType;
-    private String whyTitle;
-    private String whyTitleAz;
-    private String whyDescription;
-    private String whyDescriptionAz;
 
-    // ✅ Team Members
     private List<TeamMemberResponseDto> teamMembers;
-
 }

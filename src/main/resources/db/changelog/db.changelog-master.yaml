@@ -9,4 +9,6 @@ databaseChangeLog:
       file: db/changelog/changes/004-add-video-processing-fields.yaml
   - include:
       file: db/changelog/changes/005-add-video-processing-fields.yaml
+  - include:
+      file: db/changelog/changes/006-add-video-processing-fields.yaml
 

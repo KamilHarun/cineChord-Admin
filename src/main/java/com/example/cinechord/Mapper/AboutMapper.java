@@ -10,137 +10,93 @@ import org.mapstruct.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring" , unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AboutMapper {
 
-    /**
-     * Entity → Response DTO (English)
-     */
+    // ===================== ENTITY -> RESPONSE =====================
+
+    /** EN (əsas dil): adlar eynidir, əlavə @Mapping lazım deyil */
     @Mapping(source = "teamMembers", target = "teamMembers", qualifiedByName = "mapTeamMembersEn")
     AboutResponseDto toAboutResponseDto(About about);
 
     /**
-     * Entity → Response DTO (Azerbaijani)
+     * AZ: tərcümə sahəsi boşdursa EN mətnə qayıdır (əvvəl saytda boş başlıq/mətn qalırdı).
+     * Admin formada sahə boş buraxılanda DB-yə null yox "" yazılır, ona görə firstNonBlank istifadə olunur.
      */
-    @Mapping(source = "mainTitleAz", target = "mainTitle")
-    @Mapping(source = "subTitleAz", target = "subTitle")
-    @Mapping(source = "whoWeAreTextAz", target = "whoWeAreText")
-    @Mapping(source = "ourMissionTextAz", target = "ourMissionText")
-    @Mapping(source = "ourApproachTextAz", target = "ourApproachText")
-    @Mapping(source = "addressAz", target = "address")
-    // ✅ WHY CINECHORD FIELD-LƏRİ (ƏLAVƏ EDİLDİ)
-    @Mapping(source = "whyTitleAz", target = "whyTitle")
-    @Mapping(source = "whyDescriptionAz", target = "whyDescription")
+    @Mapping(target = "mainTitle", expression = "java(AboutMapper.firstNonBlank(about.getMainTitleAz(), about.getMainTitle()))")
+    @Mapping(target = "subTitle", expression = "java(AboutMapper.firstNonBlank(about.getSubTitleAz(), about.getSubTitle()))")
+    @Mapping(target = "whoWeAreText", expression = "java(AboutMapper.firstNonBlank(about.getWhoWeAreTextAz(), about.getWhoWeAreText()))")
+    @Mapping(target = "ourMissionText", expression = "java(AboutMapper.firstNonBlank(about.getOurMissionTextAz(), about.getOurMissionText()))")
+    @Mapping(target = "ourApproachText", expression = "java(AboutMapper.firstNonBlank(about.getOurApproachTextAz(), about.getOurApproachText()))")
+    @Mapping(target = "address", expression = "java(AboutMapper.firstNonBlank(about.getAddressAz(), about.getAddress()))")
+    @Mapping(target = "whyTitle", expression = "java(AboutMapper.firstNonBlank(about.getWhyTitleAz(), about.getWhyTitle()))")
+    @Mapping(target = "whyDescription", expression = "java(AboutMapper.firstNonBlank(about.getWhyDescriptionAz(), about.getWhyDescription()))")
     @Mapping(source = "teamMembers", target = "teamMembers", qualifiedByName = "mapTeamMembersAz")
     AboutResponseDto toAboutResponseDtoAz(About about);
 
-    /**
-     * Entity → Response DTO (Russian)
-     */
-    @Mapping(source = "mainTitleRu", target = "mainTitle")
-    @Mapping(source = "subTitleRu", target = "subTitle")
-    @Mapping(source = "whoWeAreTextRu", target = "whoWeAreText")
-    @Mapping(source = "ourMissionTextRu", target = "ourMissionText")
-    @Mapping(source = "ourApproachTextRu", target = "ourApproachText")
-    @Mapping(source = "addressRu", target = "address")
-    // ✅ WHY CINECHORD FIELD-LƏRİ (RU)
-    @Mapping(source = "whyTitleRu", target = "whyTitle")
-    @Mapping(source = "whyDescriptionRu", target = "whyDescription")
+    /** RU: eyni fallback məntiqi */
+    @Mapping(target = "mainTitle", expression = "java(AboutMapper.firstNonBlank(about.getMainTitleRu(), about.getMainTitle()))")
+    @Mapping(target = "subTitle", expression = "java(AboutMapper.firstNonBlank(about.getSubTitleRu(), about.getSubTitle()))")
+    @Mapping(target = "whoWeAreText", expression = "java(AboutMapper.firstNonBlank(about.getWhoWeAreTextRu(), about.getWhoWeAreText()))")
+    @Mapping(target = "ourMissionText", expression = "java(AboutMapper.firstNonBlank(about.getOurMissionTextRu(), about.getOurMissionText()))")
+    @Mapping(target = "ourApproachText", expression = "java(AboutMapper.firstNonBlank(about.getOurApproachTextRu(), about.getOurApproachText()))")
+    @Mapping(target = "address", expression = "java(AboutMapper.firstNonBlank(about.getAddressRu(), about.getAddress()))")
+    @Mapping(target = "whyTitle", expression = "java(AboutMapper.firstNonBlank(about.getWhyTitleRu(), about.getWhyTitle()))")
+    @Mapping(target = "whyDescription", expression = "java(AboutMapper.firstNonBlank(about.getWhyDescriptionRu(), about.getWhyDescription()))")
     @Mapping(source = "teamMembers", target = "teamMembers", qualifiedByName = "mapTeamMembersRu")
     AboutResponseDto toAboutResponseDtoRu(About about);
 
+    // ===================== REQUEST -> ENTITY (update) =====================
+
     /**
-     * Request DTO → Entity (Update)
+     * IGNORE: formada göndərilməyən (null) sahə mövcud dəyəri silmir.
+     * Əvvəl hər göndərilməyən sahə (məs. phone, email, whyMediaType) bazada null olurdu.
+     * Boş string ("") hələ də sahəni təmizləməyə imkan verir.
+     * Fayl/ayrıca CRUD ilə idarə olunanlar ignore edilir.
      */
-    @Mapping(source = "mainTitle", target = "mainTitle")
-    @Mapping(source = "mainTitleAz", target = "mainTitleAz")
-    @Mapping(source = "mainTitleRu", target = "mainTitleRu")
-    @Mapping(source = "subTitle", target = "subTitle")
-    @Mapping(source = "subTitleAz", target = "subTitleAz")
-    @Mapping(source = "subTitleRu", target = "subTitleRu")
-    @Mapping(source = "whoWeAreText", target = "whoWeAreText")
-    @Mapping(source = "whoWeAreTextAz", target = "whoWeAreTextAz")
-    @Mapping(source = "whoWeAreTextRu", target = "whoWeAreTextRu")
-    @Mapping(source = "ourMissionText", target = "ourMissionText")
-    @Mapping(source = "ourMissionTextAz", target = "ourMissionTextAz")
-    @Mapping(source = "ourMissionTextRu", target = "ourMissionTextRu")
-    @Mapping(source = "ourApproachText", target = "ourApproachText")
-    @Mapping(source = "ourApproachTextAz", target = "ourApproachTextAz")
-    @Mapping(source = "ourApproachTextRu", target = "ourApproachTextRu")
-    // ✅ WHY CINECHORD FIELD-LƏRİ (ƏLAVƏ EDİLDİ)
-    @Mapping(source = "whyTitle", target = "whyTitle")
-    @Mapping(source = "whyTitleAz", target = "whyTitleAz")
-    @Mapping(source = "whyTitleRu", target = "whyTitleRu")
-    @Mapping(source = "whyDescription", target = "whyDescription")
-    @Mapping(source = "whyDescriptionAz", target = "whyDescriptionAz")
-    @Mapping(source = "whyDescriptionRu", target = "whyDescriptionRu")
-    @Mapping(source = "address", target = "address")
-    @Mapping(source = "addressAz", target = "addressAz")
-    @Mapping(source = "addressRu", target = "addressRu")
-    @Mapping(source = "phone", target = "phone")
-    @Mapping(source = "email", target = "email")
-    @Mapping(source = "whyMediaType", target = "whyMediaType")
-    @Mapping(target = "videoUrl", ignore = true) // File upload-dan gələcək
-    @Mapping(target = "whyMediaUrl", ignore = true) // File upload-dan gələcək
-    @Mapping(target = "teamMembers", ignore = true) // Ayrıca CRUD
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "videoUrl", ignore = true)      // fayl yükləmədən gəlir
+    @Mapping(target = "whyMediaUrl", ignore = true)   // servis idarə edir
+    @Mapping(target = "teamMembers", ignore = true)   // ayrıca CRUD
     void updateEntityFromDto(AboutRequestDto dto, @MappingTarget About about);
 
-    //       TEAM MEMBER ENTITY MAPPINGS
+    // ===================== TEAM MEMBER =====================
 
-    /**
-     * TeamMember Entity → Response DTO (English)
-     */
     TeamMemberResponseDto toTeamMemberResponseDto(TeamMember teamMember);
 
-    /**
-     * TeamMember Entity → Response DTO (Azerbaijani)
-     */
-    @Mapping(source = "nameAz", target = "name")
-    @Mapping(source = "roleAz", target = "role")
-    @Mapping(source = "bioAz", target = "bio")
+    @Mapping(target = "name", expression = "java(AboutMapper.firstNonBlank(teamMember.getNameAz(), teamMember.getName()))")
+    @Mapping(target = "role", expression = "java(AboutMapper.firstNonBlank(teamMember.getRoleAz(), teamMember.getRole()))")
+    @Mapping(target = "bio", expression = "java(AboutMapper.firstNonBlank(teamMember.getBioAz(), teamMember.getBio()))")
     TeamMemberResponseDto toTeamMemberResponseDtoAz(TeamMember teamMember);
 
-    /**
-     * TeamMember Entity → Response DTO (Russian)
-     */
-    @Mapping(source = "nameRu", target = "name")
-    @Mapping(source = "roleRu", target = "role")
-    @Mapping(source = "bioRu", target = "bio")
+    @Mapping(target = "name", expression = "java(AboutMapper.firstNonBlank(teamMember.getNameRu(), teamMember.getName()))")
+    @Mapping(target = "role", expression = "java(AboutMapper.firstNonBlank(teamMember.getRoleRu(), teamMember.getRole()))")
+    @Mapping(target = "bio", expression = "java(AboutMapper.firstNonBlank(teamMember.getBioRu(), teamMember.getBio()))")
     TeamMemberResponseDto toTeamMemberResponseDtoRu(TeamMember teamMember);
 
-    //          CUSTOM LIST MAPPINGS
+    // ===================== LIST MAPPINGS =====================
 
-    /**
-     * List<TeamMember> → List<TeamMemberResponseDto> (English)
-     */
     @Named("mapTeamMembersEn")
     default List<TeamMemberResponseDto> mapTeamMembersEn(List<TeamMember> teamMembers) {
         if (teamMembers == null) return null;
-        return teamMembers.stream()
-                .map(this::toTeamMemberResponseDto)
-                .collect(Collectors.toList());
+        return teamMembers.stream().map(this::toTeamMemberResponseDto).collect(Collectors.toList());
     }
 
-    /**
-     * List<TeamMember> → List<TeamMemberResponseDto> (Azerbaijani)
-     */
     @Named("mapTeamMembersAz")
     default List<TeamMemberResponseDto> mapTeamMembersAz(List<TeamMember> teamMembers) {
         if (teamMembers == null) return null;
-        return teamMembers.stream()
-                .map(this::toTeamMemberResponseDtoAz)
-                .collect(Collectors.toList());
+        return teamMembers.stream().map(this::toTeamMemberResponseDtoAz).collect(Collectors.toList());
     }
 
-    /**
-     * List<TeamMember> → List<TeamMemberResponseDto> (Russian)
-     */
     @Named("mapTeamMembersRu")
     default List<TeamMemberResponseDto> mapTeamMembersRu(List<TeamMember> teamMembers) {
         if (teamMembers == null) return null;
-        return teamMembers.stream()
-                .map(this::toTeamMemberResponseDtoRu)
-                .collect(Collectors.toList());
+        return teamMembers.stream().map(this::toTeamMemberResponseDtoRu).collect(Collectors.toList());
+    }
+
+    // static interface metodu MapStruct üçün mapping metodu sayılmır, yalnız ifadələrdə çağırılır
+    static String firstNonBlank(String primary, String fallback) {
+        return (primary != null && !primary.isBlank()) ? primary : fallback;
     }
 }
-

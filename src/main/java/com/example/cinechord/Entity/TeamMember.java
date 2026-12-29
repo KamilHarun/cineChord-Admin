@@ -24,14 +24,21 @@ public class TeamMember extends BaseEntity implements Serializable {
 
     @Column(columnDefinition = "TEXT")
     private String bio;
+
     @Column(columnDefinition = "TEXT")
     private String bioAz;
-    @Column(name = "bio_ru")
+
+    // Əvvəl TEXT yox idi (yalnız varchar(255)): uzun rus mətni saxlananda xəta verə bilərdi
+    @Column(name = "bio_ru", columnDefinition = "TEXT")
     private String bioRu;
 
     private String imageUrl;
     private Integer displayOrder;
 
+    // @Data hər iki istiqamətdə (About <-> TeamMember) toString/equals/hashCode yaradırdı:
+    // lazy əlaqə yüklənəndə sonsuz dövr (StackOverflowError) və ya LazyInitializationException riski.
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "about_id")
     private About about;

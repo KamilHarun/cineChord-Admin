@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-team-member-bio-ru-text
+      author: cinechord
+      comment: team_members.bio_ru varchar(255) -> TEXT (bio və bio_az ilə eyni)
+      changes:
+        - modifyDataType:
+            tableName: team_members
+            columnName: bio_ru
+            newDataType: TEXT
